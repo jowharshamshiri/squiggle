@@ -1,0 +1,170 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! A crate that proves of itself that it does nothing but allocate (`specs/Allows.antt`) and that it ends, and calls all of squiggle. Its proof
+//! fails if squiggle does not say the same of its own functions.
+
+#![targets("x86_64-linux")]
+#![total]
+
+use squiggle::{
+    Align, Angle, AngleUnit, Arc, Fit, Length, Lengths, Matrix, Numbers, PathWriter, Point, Points, Segments, Shape, Step, Steps, SvgError,
+    SvgErrorKind, Transforms, Unit, ViewBox, number,
+};
+
+/// `d` with every point moved, up to a mistake.
+pub fn moved(d: &str, x: f64, y: f64) -> String {
+    let matrix = Matrix::translate(x, y);
+    let mut out = PathWriter::new();
+    for step in Steps::new(d) {
+        let Ok(step) = step else { break };
+        if out.push(&step.mapped(&matrix)).is_err() {
+            break;
+        }
+    }
+    out.finish()
+}
+
+/// The least and the greatest of the points that steps end at.
+pub fn corners(d: &str) -> Result<Option<(Point, Point)>, SvgError> {
+    let mut found: Option<(Point, Point)> = None;
+    for step in Steps::new(d) {
+        if let Some(p) = step?.end() {
+            found = Some(match found {
+                None => (p, p),
+                Some((low, high)) => (
+                    Point::new(least(low.x(), p.x()), least(low.y(), p.y())),
+                    Point::new(greatest(high.x(), p.x()), greatest(high.y(), p.y())),
+                ),
+            });
+        }
+    }
+    Ok(found)
+}
+
+fn least(a: f64, b: f64) -> f64 {
+    if a < b { a } else { b }
+}
+
+fn greatest(a: f64, b: f64) -> f64 {
+    if a > b { a } else { b }
+}
+
+/// Path data without arcs.
+pub fn without_arcs(d: &str) -> Result<String, String> {
+    let mut out = PathWriter::new();
+    let mut at = Point::new(0.0, 0.0);
+    for step in Steps::new(d) {
+        let step = match step {
+            Ok(step) => step,
+            Err(error) => return Err(error.to_string()),
+        };
+        if let Step::Arc(arc) = step {
+            for curve in arc.curves(at).iter() {
+                if let Err(error) = out.push(curve) {
+                    return Err(error.to_string());
+                }
+            }
+        } else if out.push(&step).is_err() {
+            break;
+        }
+        at = step.end().unwrap_or(at);
+    }
+    Ok(out.finish())
+}
+
+/// The same path data without needless characters.
+pub fn tidy(d: &str) -> String {
+    let mut out = PathWriter::new();
+    for segment in Segments::new(d) {
+        let Ok(segment) = segment else { break };
+        if out.push_segment(&segment).is_err() || out.text().len() > d.len().saturating_mul(30) {
+            break;
+        }
+    }
+    out.finish()
+}
+
+/// How an element's points are mapped into a page.
+pub fn placed(transform: &str, view: &str, how: &str, width: f64, height: f64) -> Option<[f64; 6]> {
+    let own = Matrix::parse(transform).unwrap_or(Matrix::identity());
+    let view = ViewBox::parse(view).ok()?;
+    let fit = Fit::parse(how).unwrap_or(Fit::default());
+    Some(own.then(&fit.matrix(&view, width, height)?).then(&Matrix::rotate(90.0)).then(&Matrix::scale(2.0, 2.0)).parts())
+}
+
+/// The points that SVG draws: those before an odd last number, and none after another mistake.
+pub fn drawn(points: &str) -> Vec<Point> {
+    let mut out: Vec<Point> = Vec::new();
+    for point in Points::new(points) {
+        match point {
+            Ok(point) => out.push(point),
+            Err(error) => return if error.kind() == SvgErrorKind::OddNumber { out } else { Vec::new() },
+        }
+    }
+    out
+}
+
+/// A count of all that is left to call.
+pub fn all(text: &str) -> usize {
+    let mut sum: usize = 0;
+    for segment in Segments::new(text) {
+        sum = sum.saturating_add(match segment {
+            Ok(segment) => match segment.shape() {
+                Shape::Arc(arc) => of_arc(arc),
+                _ => if segment.is_relative() { segment.start() } else { segment.end() },
+            },
+            Err(error) => error.at(),
+        });
+    }
+    for transform in Transforms::new(text) {
+        if let Ok(transform) = transform {
+            if transform.matrix().apply(Point::new(1.0, 1.0)).x() > 0.0 {
+                sum = sum.saturating_add(1);
+            }
+        }
+    }
+    for length in Lengths::new(text) {
+        if let Ok(length) = length {
+            sum = sum.saturating_add(of_length(length));
+        }
+    }
+    for value in Numbers::new(text) {
+        if value.is_ok() {
+            sum = sum.saturating_add(1);
+        }
+    }
+    if let Ok(length) = Length::parse(text) {
+        sum = sum.saturating_add(of_length(length));
+    }
+    if let Ok(angle) = Angle::parse(text) {
+        if angle.unit() == AngleUnit::Turn || angle.degrees() > angle.number() {
+            sum = sum.saturating_add(1);
+        }
+    }
+    if let Some(view) = ViewBox::new(0.0, 0.0, number(text).unwrap_or(0.0), 1.0) {
+        if view.is_empty() || view.x() > view.width() || view.y() > view.height() {
+            sum = sum.saturating_add(1);
+        }
+    }
+    let fit = if sum > 9 { Fit::stretched() } else { Fit::new(Align::Mid, Align::Max, true) };
+    if fit.is_none() || fit.is_slice() || fit.align().0 == Align::Min {
+        sum = sum.saturating_add(1);
+    }
+    sum
+}
+
+fn of_arc(arc: Arc) -> usize {
+    let same = Arc::new(arc.radii(), arc.rotation(), arc.is_large(), arc.is_sweep(), arc.to());
+    match same.mapped(&Matrix::new(1.0, 2.0, 3.0, 4.0, 5.0, 6.0)) {
+        Step::Arc(_) => 1,
+        _ => 0,
+    }
+}
+
+fn of_length(length: Length) -> usize {
+    if length.unit() == Unit::Percent && length.number() > 0.0 {
+        return 1;
+    }
+    if length.px().is_some() { 2 } else { 0 }
+}

@@ -1,0 +1,11 @@
+squiggle
+Copyright 2026 The squiggle contributors
+
+squiggle follows the text of Scalable Vector Graphics (SVG) 2, https://w3c.github.io/svgwg/svg2-draft/, as it is in
+https://github.com/w3c/svgwg at d34127e2c13bd29b46735ec152617db995210cd6, and of CSS Transforms Module Level 1,
+https://drafts.csswg.org/css-transforms-1/, as it is in https://github.com/w3c/csswg-drafts at
+fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a. It has none of that text in it.
+
+In the repository, and not in the can: conformance/wpt is by the web-platform-tests contributors, under the 3-Clause
+BSD License, and conformance/resvg is by the resvg authors, under the Apache License 2.0. Their licences are beside
+them.

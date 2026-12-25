@@ -1,0 +1,189 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! `viewBox` and `preserveAspectRatio`, and the matrix that both make (SVG 2 §8.2).
+
+use crate::error::{SvgError, SvgErrorKind};
+use crate::matrix::Matrix;
+use crate::real::{held, real};
+use crate::scan;
+
+/// The part of a drawing that is shown. Its width and height are not below 0.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ViewBox {
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+}
+
+impl ViewBox {
+    /// None if the width or height is below 0. An infinite number becomes the largest `f64` of its sign, and a NaN becomes 0.
+    pub fn new(x: f64, y: f64, width: f64, height: f64) -> Option<ViewBox> {
+        let (width, height) = (held(real(width)), held(real(height)));
+        if width < 0.0 || height < 0.0 {
+            return None;
+        }
+        Some(ViewBox { x: held(real(x)), y: held(real(y)), width, height })
+    }
+
+    /// Reads all of `text`: four numbers.
+    pub fn parse(text: &str) -> Result<ViewBox, SvgError> {
+        let b = text.as_bytes();
+        let (x, after) = scan::number(text, scan::space(b, 0))?;
+        let (y, after) = scan::number(text, scan::comma(b, after))?;
+        let third = scan::comma(b, after);
+        let (width, after) = scan::number(text, third)?;
+        let fourth = scan::comma(b, after);
+        let (height, after) = scan::number(text, fourth)?;
+        scan::finish(b, after)?;
+        if width < 0.0 {
+            return Err(SvgError::new(SvgErrorKind::NegativeSize, third));
+        }
+        if height < 0.0 {
+            return Err(SvgError::new(SvgErrorKind::NegativeSize, fourth));
+        }
+        Ok(ViewBox { x, y, width, height })
+    }
+
+    pub fn x(self) -> f64 {
+        self.x
+    }
+
+    pub fn y(self) -> f64 {
+        self.y
+    }
+
+    pub fn width(self) -> f64 {
+        self.width
+    }
+
+    pub fn height(self) -> f64 {
+        self.height
+    }
+
+    /// Whether its width or height is 0. SVG then draws nothing.
+    pub fn is_empty(self) -> bool {
+        !(self.width > 0.0 && self.height > 0.0)
+    }
+}
+
+/// Where a box stands in a page that is longer than it, along one axis.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Align {
+    Min,
+    Mid,
+    Max,
+}
+
+/// How a box is fitted into a page.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Fit {
+    is_none: bool,
+    x: Align,
+    y: Align,
+    is_slice: bool,
+}
+
+impl Default for Fit {
+    /// `xMidYMid meet`, which holds where the attribute is missing or wrong.
+    fn default() -> Fit {
+        Fit { is_none: false, x: Align::Mid, y: Align::Mid, is_slice: false }
+    }
+}
+
+/// `Min`, `Mid` or `Max` at `at`.
+fn align_at(text: &str, at: usize) -> Option<Align> {
+    match text.get(at..at.saturating_add(3)) {
+        Some("Min") => Some(Align::Min),
+        Some("Mid") => Some(Align::Mid),
+        Some("Max") => Some(Align::Max),
+        _ => None,
+    }
+}
+
+impl Fit {
+    /// The box keeps its shape, stands as `x` and `y` say, and covers the page if `is_slice`.
+    pub fn new(x: Align, y: Align, is_slice: bool) -> Fit {
+        Fit { is_none: false, x, y, is_slice }
+    }
+
+    /// The box is stretched to the page, as `none` says.
+    pub fn stretched() -> Fit {
+        Fit { is_none: true, x: Align::Mid, y: Align::Mid, is_slice: false }
+    }
+
+    /// Reads all of `text`: `none` or a word such as `xMidYMid`, and then `meet`, `slice` or nothing. Capitals count. The word `defer` of SVG 1.1
+    /// is no more in the standard.
+    pub fn parse(text: &str) -> Result<Fit, SvgError> {
+        let b = text.as_bytes();
+        let start = scan::space(b, 0);
+        let end = scan::letters(b, start);
+        let unknown = SvgError::new(SvgErrorKind::UnknownWord, start);
+        let word = text.get(start..end).unwrap_or("");
+        let mut out = Fit::default();
+        if word == "none" {
+            out.is_none = true;
+        } else {
+            if word.len() != 8 || !scan::has(b, start, b'x') || !scan::has(b, start.saturating_add(4), b'Y') {
+                return Err(unknown);
+            }
+            let (Some(x), Some(y)) = (align_at(word, 1), align_at(word, 5)) else { return Err(unknown) };
+            out.x = x;
+            out.y = y;
+        }
+        let second = scan::space(b, end);
+        let after = scan::letters(b, second);
+        let word = text.get(second..after).unwrap_or("");
+        if word == "slice" {
+            out.is_slice = true;
+        } else if word != "meet" && word != "" {
+            return Err(SvgError::new(SvgErrorKind::UnknownWord, second));
+        }
+        scan::finish(b, after)?;
+        Ok(out)
+    }
+
+    /// Whether the box is stretched to the page, each axis by itself.
+    pub fn is_none(self) -> bool {
+        self.is_none
+    }
+
+    /// Whether the box covers the page, which cuts off what is too much. Else all of it is seen.
+    pub fn is_slice(self) -> bool {
+        self.is_slice
+    }
+
+    /// Where the box stands, along x and along y.
+    pub fn align(self) -> (Align, Align) {
+        (self.x, self.y)
+    }
+
+    /// The map from `view` to a page from 0, 0 to `width`, `height`. None if the box is empty, or the page has a side below 0.
+    pub fn matrix(self, view: &ViewBox, width: f64, height: f64) -> Option<Matrix> {
+        let (width, height) = (held(real(width)), held(real(height)));
+        if view.is_empty() || width < 0.0 || height < 0.0 {
+            return None;
+        }
+        let mut sx = held(real(width) / real(view.width));
+        let mut sy = held(real(height) / real(view.height));
+        if !self.is_none {
+            let s = if (sx < sy) == self.is_slice { sy } else { sx };
+            sx = s;
+            sy = s;
+        }
+        let (x, y) = if self.is_none { (Align::Min, Align::Min) } else { (self.x, self.y) };
+        Some(Matrix::new(sx, 0.0, 0.0, sy, shift(x, view.x, view.width, sx, width), shift(y, view.y, view.height, sy, height)))
+    }
+}
+
+/// How far a box moves along one axis, once it is scaled by `scale`.
+fn shift(align: Align, from: f64, size: f64, scale: f64, page: f64) -> f64 {
+    let free = held(real(page) - real(held(real(size) * real(scale))));
+    let part = match align {
+        Align::Min => 0.0,
+        Align::Mid => held(real(free) / real(2.0)),
+        Align::Max => free,
+    };
+    held(real(part) - real(held(real(from) * real(scale))))
+}

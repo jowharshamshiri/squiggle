@@ -1,0 +1,1217 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! What each language makes of a text, and that what is written reads back the same.
+
+use crate::{
+    Align, Angle, Arc, Fit, Length, Lengths, Matrix, Numbers, PathWriter, Point, Points, Segments, Shape, Step, Steps, SvgError, SvgErrorKind,
+    Transform, Transforms, Unit, ViewBox, WriteError, number,
+};
+use crate::real::{Real, held, radians, real};
+use std::string::{String, ToString};
+use std::time::Instant;
+use std::vec::Vec;
+
+/// A mistake as its kind and place.
+#[partial]
+#[unconfined]
+fn wrong(error: SvgError) -> String {
+    format!("!{:?}@{}", error.kind(), error.at())
+}
+
+#[partial]
+#[unconfined]
+fn join(parts: Vec<String>) -> String {
+    let mut out = String::new();
+    for part in parts.iter() {
+        if out.len() > 0 {
+            out.push(' ');
+        }
+        out.push_str(part.as_str());
+    }
+    out
+}
+
+#[partial]
+#[unconfined]
+fn at(p: Point) -> String {
+    format!("{},{}", p.x(), p.y())
+}
+
+#[partial]
+#[unconfined]
+fn arc(a: Arc) -> String {
+    format!("({} {} {} {}) {}", at(a.radii()), a.rotation(), a.is_large() as u8, a.is_sweep() as u8, at(a.to()))
+}
+
+/// The steps of path data: a letter and its points for each.
+#[partial]
+#[unconfined]
+fn steps(text: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for step in Steps::new(text) {
+        out.push(match step {
+            Ok(Step::Move(to)) => format!("M{}", at(to)),
+            Ok(Step::Line(to)) => format!("L{}", at(to)),
+            Ok(Step::Quad(c, to)) => format!("Q{};{}", at(c), at(to)),
+            Ok(Step::Cubic(c, d, to)) => format!("C{};{};{}", at(c), at(d), at(to)),
+            Ok(Step::Arc(a)) => format!("A{}", arc(a)),
+            Ok(Step::Close) => String::from("Z"),
+            Err(error) => wrong(error),
+        });
+    }
+    join(out)
+}
+
+/// The segments of path data as they are written, each with its place, `+` before what is relative.
+#[partial]
+#[unconfined]
+fn segments(text: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for segment in Segments::new(text) {
+        out.push(match segment {
+            Ok(segment) => {
+                let shape = match segment.shape() {
+                    Shape::Move(to) => format!("M{}", at(to)),
+                    Shape::Line(to) => format!("L{}", at(to)),
+                    Shape::Horizontal(x) => format!("H{x}"),
+                    Shape::Vertical(y) => format!("V{y}"),
+                    Shape::Cubic(c, d, to) => format!("C{};{};{}", at(c), at(d), at(to)),
+                    Shape::SmoothCubic(d, to) => format!("S{};{}", at(d), at(to)),
+                    Shape::Quad(c, to) => format!("Q{};{}", at(c), at(to)),
+                    Shape::SmoothQuad(to) => format!("T{}", at(to)),
+                    Shape::Arc(a) => format!("A{}", arc(a)),
+                    Shape::Close => String::from("Z"),
+                };
+                format!("{}{shape}@{}-{}", if segment.is_relative() { "+" } else { "" }, segment.start(), segment.end())
+            }
+            Err(error) => wrong(error),
+        });
+    }
+    join(out)
+}
+
+#[partial]
+#[unconfined]
+fn points(text: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for point in Points::new(text) {
+        out.push(match point {
+            Ok(point) => at(point),
+            Err(error) => wrong(error),
+        });
+    }
+    join(out)
+}
+
+#[partial]
+#[unconfined]
+fn numbers(text: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for value in Numbers::new(text) {
+        out.push(match value {
+            Ok(value) => value.to_string(),
+            Err(error) => wrong(error),
+        });
+    }
+    join(out)
+}
+
+#[partial]
+#[unconfined]
+fn one(text: &str) -> String {
+    match number(text) {
+        Ok(value) => value.to_string(),
+        Err(error) => wrong(error),
+    }
+}
+
+#[partial]
+#[unconfined]
+fn lengths(text: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for length in Lengths::new(text) {
+        out.push(match length {
+            Ok(length) => format!("{}:{:?}", length.number(), length.unit()),
+            Err(error) => wrong(error),
+        });
+    }
+    join(out)
+}
+
+#[partial]
+#[unconfined]
+fn length(text: &str) -> String {
+    match Length::parse(text) {
+        Ok(length) => format!("{}:{:?}", length.number(), length.unit()),
+        Err(error) => wrong(error),
+    }
+}
+
+#[partial]
+#[unconfined]
+fn transforms(text: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for transform in Transforms::new(text) {
+        out.push(match transform {
+            Ok(Transform::Matrix(m)) => {
+                let [a, b, c, d, e, f] = m.parts();
+                format!("matrix({a},{b},{c},{d},{e},{f})")
+            }
+            Ok(Transform::Translate(x, y)) => format!("translate({x},{y})"),
+            Ok(Transform::Scale(x, y)) => format!("scale({x},{y})"),
+            Ok(Transform::Rotate(a, p)) => format!("rotate({a},{})", at(p)),
+            Ok(Transform::SkewX(a)) => format!("skewX({a})"),
+            Ok(Transform::SkewY(a)) => format!("skewY({a})"),
+            Err(error) => wrong(error),
+        });
+    }
+    join(out)
+}
+
+#[partial]
+#[unconfined]
+fn matrix(text: &str) -> Matrix {
+    Matrix::parse(text).ok().unwrap()
+}
+
+#[partial]
+#[unconfined]
+fn near(a: f64, b: f64, within: f64) -> bool {
+    (real(a) - real(b)).abs() <= real(within)
+}
+
+#[partial]
+#[unconfined]
+fn are_near(a: Point, b: Point, within: f64) -> bool {
+    near(a.x(), b.x(), within) && near(a.y(), b.y(), within)
+}
+
+#[partial]
+#[unconfined]
+fn is_matrix(m: Matrix, parts: [f64; 6]) -> bool {
+    let given = m.parts();
+    let mut same = true;
+    for k in 0..6 {
+        same = same && near(given[k], parts[k], 0.000000001);
+    }
+    same
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn numbers_are_read() {
+    let cases = [
+        ("1", "1"),
+        (" \t\n\r\u{c}+.5 ", "0.5"),
+        ("-1.5e2", "-150"),
+        ("1E-2", "0.01"),
+        ("1e+3", "1000"),
+        ("007", "7"),
+        ("-0", "-0"),
+        ("0.00000000000000000000000000000000000000001e41", "1"),
+        ("1.", "!MissingNumber@0"),
+        ("1.e2", "!MissingNumber@0"),
+        (".", "!MissingNumber@0"),
+        ("", "!MissingNumber@0"),
+        ("  ", "!MissingNumber@2"),
+        ("+-1", "!MissingNumber@0"),
+        ("e5", "!MissingNumber@0"),
+        (",1", "!StrayComma@0"),
+        ("1e", "!Extra@1"),
+        ("1e+", "!Extra@1"),
+        ("1 2", "!Extra@2"),
+        ("1,", "!Extra@1"),
+        ("inf", "!MissingNumber@0"),
+        ("NaN", "!MissingNumber@0"),
+        ("0x10", "!Extra@1"),
+        ("1é", "!Extra@1"),
+        ("é", "!MissingNumber@0"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(one(text).as_str(), expected, "{text:?}");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn no_number_is_infinite() {
+    assert!(number("1e999") == Ok(f64::MAX) && number("-1e999") == Ok(f64::MIN) && number("1e-999") == Ok(0.0));
+    assert!(number("1e99999999999999999999999999") == Ok(f64::MAX));
+    assert!(number("9".repeat(400).as_str()) == Ok(f64::MAX));
+    let p = Point::new(f64::INFINITY, f64::NEG_INFINITY);
+    assert!(p.x() == f64::MAX && p.y() == f64::MIN && Point::new(f64::NAN, 1.0).x() == 0.0);
+    assert!(Matrix::new(f64::NAN, f64::INFINITY, 0.0, 1.0, 0.0, f64::NEG_INFINITY).parts() == [0.0, f64::MAX, 0.0, 1.0, 0.0, f64::MIN]);
+    assert!(Arc::new(p, f64::NAN, true, true, p).rotation() == 0.0);
+    assert!(ViewBox::new(f64::NAN, 0.0, f64::INFINITY, 1.0).unwrap().width() == f64::MAX && ViewBox::new(0.0, 0.0, 1.0, f64::NAN).unwrap().is_empty());
+    // Sums and mirrored points stop at the largest number.
+    assert_eq!(steps("M1e308 0h1e308").as_str(), format!("M{},0 L{},0", 1e308, f64::MAX).as_str());
+    assert!(steps("M-1e308 0C0 0 1e308 0-1e308 0S0 0 0 0").contains(format!("C{},0;0,0;0,0", f64::MIN).as_str()));
+}
+
+/// Whether every number of `m` is finite, and what it makes of far points too.
+#[partial]
+#[unconfined]
+fn is_finite(m: Matrix) -> bool {
+    let mut all = true;
+    for part in m.parts() {
+        all = all && part.is_finite();
+    }
+    for &(x, y) in [(f64::MAX, f64::MAX), (f64::MIN, f64::MAX), (1.0, -1.0)].iter() {
+        let p = m.apply(Point::new(x, y));
+        all = all && p.x().is_finite() && p.y().is_finite();
+    }
+    all
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn no_matrix_is_infinite() {
+    let most = f64::MAX;
+    let hard = [
+        Matrix::new(most, most, most, most, most, most),
+        Matrix::new(most, -most, -most, most, -most, most),
+        Matrix::new(-most, -most, most, -most, most, -most),
+        Matrix::rotate(1e308),
+        Matrix::rotate(-most),
+        matrix("skewX(90) skewY(90) skewX(-90)"),
+        matrix("rotate(1e308 1e308 -1e308)"),
+        matrix("scale(10)".repeat(1000).as_str()),
+        matrix("matrix(1e308 -1e308 1e308 1e308 1e308 -1e308)".repeat(1000).as_str()),
+    ];
+    for a in hard.iter() {
+        assert!(is_finite(*a));
+        for b in hard.iter() {
+            assert!(is_finite(a.then(b)));
+        }
+    }
+    assert!(matrix("scale(10)".repeat(1000).as_str()).parts()[0] == most);
+    assert!(matrix("scale(.1)".repeat(1000).as_str()).parts()[0] == 0.0);
+    // A thousand turns by 1 degree.
+    let there = matrix("rotate(1)".repeat(1000).as_str());
+    assert!(is_matrix(there, Matrix::rotate(280.0).parts()));
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn lists_are_read() {
+    let cases = [
+        ("", ""),
+        ("  ", ""),
+        ("1", "1"),
+        (" 1 2,3 , 4\t5 ", "1 2 3 4 5"),
+        ("1-2+3.5.5e1.5", "1 -2 3.5 5 0.5"),
+        ("1,,2", "1 !StrayComma@2"),
+        ("1 , , 2", "1 !StrayComma@4"),
+        (",1", "!StrayComma@0"),
+        ("1,", "1 !StrayComma@1"),
+        ("1 2 x 3", "1 2 !MissingNumber@4"),
+        ("1 2. 3", "1 !MissingNumber@2"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(numbers(text).as_str(), expected, "{text:?}");
+    }
+    let cases = [
+        ("", ""),
+        ("1px 2,3% 4em", "1:Px 2:None 3:Percent 4:Em"),
+        ("1-1", "1:None -1:None"),
+        ("5,5px,", "5:None 5:Px !StrayComma@5"),
+        ("5 none", "5:None !MissingNumber@2"),
+        ("5 5pxx 5", "5:None !UnknownUnit@3"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(lengths(text).as_str(), expected, "{text:?}");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn points_are_read() {
+    let cases = [
+        ("", ""),
+        ("10,10 20,20", "10,10 20,20"),
+        ("10-10.5.5", "10,-10.5 !OddNumber@7"),
+        ("1 2 3 4 5", "1,2 3,4 !OddNumber@8"),
+        ("5", "!OddNumber@0"),
+        ("1 2 3,", "1,2 !StrayComma@5"),
+        ("1 2,", "1,2 !StrayComma@3"),
+        (",1 2", "!StrayComma@0"),
+        ("1 2 3 x", "1,2 !MissingNumber@6"),
+        ("1 2 x", "1,2 !MissingNumber@4"),
+        ("1px 2", "!MissingNumber@1"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(points(text).as_str(), expected, "{text:?}");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn units_are_read() {
+    let cases = [
+        ("1", "1:None"),
+        (" 1em ", "1:Em"),
+        ("1ex", "1:Ex"),
+        ("1e3em", "1000:Em"),
+        ("1e-3EX", "0.001:Ex"),
+        ("1E2E", "!UnknownUnit@3"),
+        ("2PX", "2:Px"),
+        ("3In", "3:In"),
+        ("1cm", "1:Cm"),
+        ("1mm", "1:Mm"),
+        ("1Q", "1:Q"),
+        ("1q", "1:Q"),
+        ("1pt", "1:Pt"),
+        ("1pc", "1:Pc"),
+        ("50%", "50:Percent"),
+        ("1ch", "1:Ch"),
+        ("1rem", "1:Rem"),
+        ("1vw", "1:Vw"),
+        ("1vh", "1:Vh"),
+        ("1vmin", "1:Vmin"),
+        ("1vmax", "1:Vmax"),
+        ("1 px", "!Extra@2"),
+        ("1%%", "!Extra@2"),
+        ("1foo", "!UnknownUnit@1"),
+        ("auto", "!MissingNumber@0"),
+        ("", "!MissingNumber@0"),
+        ("1px,", "!Extra@3"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(length(text).as_str(), expected, "{text:?}");
+    }
+    let px = [("7", 7.0), ("7px", 7.0), ("1in", 96.0), ("2.54cm", 96.0), ("25.4mm", 96.0), ("101.6q", 96.0), ("72pt", 96.0), ("6pc", 96.0)];
+    for &(text, expected) in px.iter() {
+        assert!(near(Length::parse(text).ok().unwrap().px().unwrap(), expected, 0.000000001), "{text}");
+    }
+    for &text in ["1%", "1em", "1ex", "1ch", "1rem", "1vw", "1vh", "1vmin", "1vmax"].iter() {
+        assert!(Length::parse(text).ok().unwrap().px().is_none(), "{text}");
+    }
+    assert!(Length::parse("1e308in").ok().unwrap().px() == Some(f64::MAX));
+    assert!(Length::parse("1em").ok().unwrap().unit() == Unit::Em);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn angles_are_read() {
+    let cases = [("90", 90.0), (" 90deg ", 90.0), ("100Grad", 90.0), ("0.25turn", 90.0), ("1.5707963267948966rad", 90.0), ("-45", -45.0), ("1e2deg", 100.0)];
+    for &(text, expected) in cases.iter() {
+        assert!(near(Angle::parse(text).ok().unwrap().degrees(), expected, 0.000000001), "{text}");
+    }
+    let cases = [("auto", "!MissingNumber@0"), ("1 deg", "!Extra@2"), ("1px", "!UnknownUnit@1"), ("1deg,", "!Extra@4"), ("1%", "!UnknownUnit@1")];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(wrong(Angle::parse(text).err().unwrap()).as_str(), expected, "{text}");
+    }
+    assert!(Angle::parse("1e308turn").ok().unwrap().degrees() == f64::MAX);
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn transforms_are_read() {
+    let cases = [
+        ("", ""),
+        (" ", ""),
+        ("translate(1)", "translate(1,0)"),
+        (" translate ( 1 , 2 ) ", "translate(1,2)"),
+        ("translate(1-2)scale(3)", "translate(1,-2) scale(3,3)"),
+        ("scale(2 3),rotate(45)", "scale(2,3) rotate(45,0,0)"),
+        ("rotate(45,1 2) , skewX(10)\nskewY(-5)", "rotate(45,1,2) skewX(10) skewY(-5)"),
+        ("matrix(1 2 3 4 5 6)", "matrix(1,2,3,4,5,6)"),
+        ("matrix(1.5.5-1+2,3e1 4)", "matrix(1.5,0.5,-1,2,30,4)"),
+        ("translate(1),,scale(2)", "translate(1,0) !StrayComma@13"),
+        ("translate(1),", "translate(1,0) !StrayComma@12"),
+        (",translate(1)", "!StrayComma@0"),
+        ("translate()", "!MissingNumber@10"),
+        ("translate(1,)", "!StrayComma@11"),
+        ("translate(,1)", "!StrayComma@10"),
+        ("translate(1,,2)", "!StrayComma@12"),
+        ("translate(1 2 3)", "!WrongCount@0"),
+        ("scale(1 2 3)", "!WrongCount@0"),
+        ("scale(2) rotate(1 2)", "scale(2,2) !WrongCount@9"),
+        ("matrix(1 2 3 4 5)", "!WrongCount@0"),
+        ("matrix(1 2 3 4 5 6 7)", "!WrongCount@0"),
+        ("matrix(1 2 3 4 5 6,)", "!StrayComma@18"),
+        ("skewX(1 2)", "!WrongCount@0"),
+        ("skewY(1,2)", "!WrongCount@0"),
+        ("translate(1", "!MissingBracket@11"),
+        ("translate 1)", "!MissingBracket@10"),
+        ("translate(1px)", "!MissingBracket@11"),
+        ("translate(1.)", "!MissingNumber@10"),
+        ("translateX(1)", "!UnknownFunction@0"),
+        ("Translate(1)", "!UnknownFunction@0"),
+        ("skewx(1)", "!UnknownFunction@0"),
+        ("none", "!UnknownFunction@0"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(transforms(text).as_str(), expected, "{text:?}");
+        // As a whole it is wrong as soon as one function is.
+        assert_eq!(Matrix::parse(text).is_err(), expected.contains('!'), "{text:?}");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn matrices_are_made() {
+    let h = 0.7071067811865476;
+    assert!(matrix("").parts() == [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
+    assert!(matrix("matrix(1 2 3 4 5 6)").parts() == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+    assert!(is_matrix(matrix("translate(10 20) rotate(45)"), [h, h, -h, h, 10.0, 20.0]));
+    // The last function comes first.
+    assert!(matrix("translate(10 20) scale(2 3)").parts() == [2.0, 0.0, 0.0, 3.0, 10.0, 20.0]);
+    assert!(matrix("scale(2 3) translate(10 20)").parts() == [2.0, 0.0, 0.0, 3.0, 20.0, 60.0]);
+    assert!(matrix("matrix(1 2 3 4 5 6) matrix(7 8 9 10 11 12)").parts() == [31.0, 46.0, 39.0, 58.0, 52.0, 76.0]);
+    assert!(is_matrix(matrix("skewX(45)"), [1.0, 0.0, 1.0, 1.0, 0.0, 0.0]) && is_matrix(matrix("skewY(45)"), [1.0, 1.0, 0.0, 1.0, 0.0, 0.0]));
+    assert!(is_matrix(matrix("rotate(30)"), [0.8660254037844386, 0.5, -0.5, 0.8660254037844386, 0.0, 0.0]));
+    assert!(is_matrix(matrix("rotate(-120)"), [-0.5, -0.8660254037844386, 0.8660254037844386, -0.5, 0.0, 0.0]));
+    // Quarter turns are exact.
+    let quarters = [
+        (0.0, 1.0, 0.0, 0.0),
+        (90.0, 0.0, 1.0, -1.0),
+        (180.0, -1.0, 0.0, 0.0),
+        (270.0, 0.0, -1.0, 1.0),
+        (-90.0, 0.0, -1.0, 1.0),
+        (360.0, 1.0, 0.0, 0.0),
+        (36000090.0, 0.0, 1.0, -1.0),
+    ];
+    for &(degrees, c, s, minus_s) in quarters.iter() {
+        assert!(Matrix::rotate(degrees).parts() == [c, s, minus_s, c, 0.0, 0.0], "{degrees}");
+    }
+    assert!(matrix("rotate(90 10 20)").parts() == [0.0, 1.0, -1.0, 0.0, 30.0, 10.0]);
+    let p = matrix("rotate(33 10 20)").apply(Point::new(10.0, 20.0));
+    assert!(are_near(p, Point::new(10.0, 20.0), 0.000000001));
+    assert!(matrix("skewX(90)").parts()[2] > 1000000000000000.0);
+    assert!(Matrix::new(1.0, 2.0, 3.0, 4.0, 5.0, 6.0).apply(Point::new(10.0, 100.0)) == Point::new(315.0, 426.0));
+}
+
+#[partial]
+#[unconfined]
+fn view(text: &str) -> String {
+    match ViewBox::parse(text) {
+        Ok(v) => format!("{} {} {} {}", v.x(), v.y(), v.width(), v.height()),
+        Err(error) => wrong(error),
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn view_boxes_are_read() {
+    let cases = [
+        ("0 0 100 50", "0 0 100 50"),
+        (" -1,2.5 , 3-0 ", "-1 2.5 3 -0"),
+        ("0 0 0 10", "0 0 0 10"),
+        ("0 0 -1 10", "!NegativeSize@4"),
+        ("0 0 1 -10", "!NegativeSize@6"),
+        ("0 0 1", "!MissingNumber@5"),
+        ("0 0 1 1 1", "!Extra@8"),
+        ("0 0 1 1,", "!Extra@7"),
+        (",0 0 1 1", "!StrayComma@0"),
+        ("0,,0 1 1", "!StrayComma@2"),
+        ("0 0 1px 1", "!MissingNumber@5"),
+        ("", "!MissingNumber@0"),
+        ("none", "!MissingNumber@0"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(view(text).as_str(), expected, "{text:?}");
+    }
+    assert!(ViewBox::parse("0 0 0 10").ok().unwrap().is_empty() && ViewBox::parse("0 0 10 0").ok().unwrap().is_empty());
+    assert!(!ViewBox::parse("0 0 1 10").ok().unwrap().is_empty() && ViewBox::new(0.0, 0.0, 1.0, -1.0).is_none() && ViewBox::new(0.0, 0.0, -1.0, 1.0).is_none());
+}
+
+#[partial]
+#[unconfined]
+fn fit(text: &str) -> String {
+    match Fit::parse(text) {
+        Ok(fit) => format!("{:?} {:?} {}{}", fit.align().0, fit.align().1, if fit.is_none() { "none" } else { "" }, if fit.is_slice() { "slice" } else { "" }),
+        Err(error) => wrong(error),
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn fits_are_read() {
+    let cases = [
+        ("xMidYMid", "Mid Mid "),
+        ("xMinYMin", "Min Min "),
+        ("xMaxYMax meet", "Max Max "),
+        (" xMinYMax \n slice ", "Min Max slice"),
+        ("xMaxYMid slice", "Max Mid slice"),
+        ("none", "Mid Mid none"),
+        ("none slice", "Mid Mid noneslice"),
+        ("", "!UnknownWord@0"),
+        ("xMinYMin foo", "!UnknownWord@9"),
+        ("xMinYMin meet slice", "!Extra@14"),
+        ("xMinYMinslice", "!UnknownWord@0"),
+        ("xminymin", "!UnknownWord@0"),
+        ("xMinYFoo", "!UnknownWord@0"),
+        ("xFooYMin", "!UnknownWord@0"),
+        ("yMinYMin", "!UnknownWord@0"),
+        ("xMinxMin", "!UnknownWord@0"),
+        ("defer xMidYMid", "!UnknownWord@0"),
+        ("slice", "!UnknownWord@0"),
+        ("xMidYMid,slice", "!Extra@8"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(fit(text).as_str(), expected, "{text:?}");
+    }
+    assert!(Fit::default() == Fit::parse("xMidYMid meet").ok().unwrap() && Fit::default().align() == (Align::Mid, Align::Mid));
+    assert!(Fit::stretched() == Fit::parse("none").ok().unwrap() && Fit::new(Align::Min, Align::Max, true) == Fit::parse("xMinYMax slice").ok().unwrap());
+}
+
+#[partial]
+#[unconfined]
+fn fitted(how: &str, view: &str, width: f64, height: f64) -> [f64; 6] {
+    Fit::parse(how).ok().unwrap().matrix(&ViewBox::parse(view).ok().unwrap(), width, height).unwrap().parts()
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn boxes_are_fitted() {
+    // A box twice as wide as it is high, in a square page of 200, from 10, 20.
+    let cases = [
+        ("xMinYMin", 2.0, 2.0, -20.0, -40.0),
+        ("xMidYMid", 2.0, 2.0, -20.0, 10.0),
+        ("xMaxYMax", 2.0, 2.0, -20.0, 60.0),
+        ("xMinYMax slice", 4.0, 4.0, -40.0, -80.0),
+        ("xMidYMin slice", 4.0, 4.0, -140.0, -80.0),
+        ("xMaxYMid slice", 4.0, 4.0, -240.0, -80.0),
+        ("none", 2.0, 4.0, -20.0, -80.0),
+        ("none slice", 2.0, 4.0, -20.0, -80.0),
+    ];
+    for &(how, sx, sy, x, y) in cases.iter() {
+        assert!(fitted(how, "10 20 100 50", 200.0, 200.0) == [sx, 0.0, 0.0, sy, x, y], "{how}");
+    }
+    // The same with a box that is higher than wide.
+    assert!(fitted("xMidYMax", "0 0 50 100", 200.0, 200.0) == [2.0, 0.0, 0.0, 2.0, 50.0, 0.0]);
+    assert!(fitted("xMidYMax slice", "0 0 50 100", 200.0, 200.0) == [4.0, 0.0, 0.0, 4.0, 0.0, -200.0]);
+    let some = ViewBox::parse("0 0 1 1").ok().unwrap();
+    assert!(Fit::default().matrix(&ViewBox::parse("0 0 0 1").ok().unwrap(), 1.0, 1.0).is_none());
+    assert!(Fit::default().matrix(&some, -1.0, 1.0).is_none() && Fit::default().matrix(&some, 1.0, -1.0).is_none());
+    let far = ViewBox::new(f64::MAX, f64::MIN, 1e-300, f64::MAX).unwrap();
+    for how in ["none", "xMidYMid", "xMaxYMax slice"].iter() {
+        assert!(is_finite(Fit::parse(how).ok().unwrap().matrix(&far, f64::MAX, f64::INFINITY).unwrap()));
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn segments_are_as_written() {
+    let cases = [
+        ("M1 2", "M1,2@0-4"),
+        (" m 1 , 2 3 4 L5,6z", "+M1,2@1-8 +L3,4@9-12 L5,6@13-17 +Z@17-18"),
+        ("M1 2H3 4v5C1 2 3 4 5 6s1 2 3 4", "M1,2@0-4 H3@4-6 H4@7-8 +V5@8-10 C1,2;3,4;5,6@10-22 +S1,2;3,4@22-30"),
+        ("M0 0q1 2 3 4t5 6Z", "M0,0@0-4 +Q1,2;3,4@4-12 +T5,6@12-16 Z@16-17"),
+        ("M0 0a1 2 3 0110 11", "M0,0@0-4 +A(1,2 3 0 1) 10,11@4-18"),
+        ("M0 0A1 2 3 1,0,4 5 6 7 8 01 9 9", "M0,0@0-4 A(1,2 3 1 0) 4,5@4-18 A(6,7 8 0 1) 9,9@19-31"),
+        ("M.6.5L1e2-1e-1", "M0.6,0.5@0-5 L100,-0.1@5-14"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(segments(text).as_str(), expected, "{text:?}");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn mistakes_in_paths_have_a_place() {
+    let cases = [
+        ("", ""),
+        (" \n ", ""),
+        ("L1 1", "!MissingMove@0"),
+        ("  Z", "!MissingMove@2"),
+        ("none", "!MissingMove@0"),
+        ("1 1", "!MissingMove@0"),
+        (",M1 1", "!MissingMove@0"),
+        ("M", "!MissingNumber@1"),
+        ("M1", "!MissingNumber@2"),
+        ("M1 1L2", "M1,1@0-4 !MissingNumber@6"),
+        ("M1 1L2 2 3", "M1,1@0-4 L2,2@4-8 !MissingNumber@10"),
+        ("M1 1X2 2", "M1,1@0-4 !UnknownCommand@4"),
+        ("M1 1#", "M1,1@0-4 !UnknownCommand@4"),
+        ("M1 1é", "M1,1@0-4 !UnknownCommand@4"),
+        ("M1 1L15. 20", "M1,1@0-4 !MissingNumber@5"),
+        ("M0 0Z11", "M0,0@0-4 Z@4-5 !UnknownCommand@5"),
+        ("M0 0z 1 1", "M0,0@0-4 +Z@4-5 !UnknownCommand@6"),
+        ("M0 0Z,", "M0,0@0-4 Z@4-5 !StrayComma@5"),
+        ("M,1 1", "!StrayComma@1"),
+        ("M1,,1", "!StrayComma@3"),
+        ("M0 0A1 1 0 2 1 5 5", "M0,0@0-4 !BadFlag@11"),
+        ("M0 0A1 1 0 0 x 5 5", "M0,0@0-4 !BadFlag@13"),
+        ("M0 0A1 1 0,,0 1 5 5", "M0,0@0-4 !StrayComma@11"),
+        ("M0 0A1 1 0 0", "M0,0@0-4 !BadFlag@12"),
+        ("M0 0C1 1 2 2 3", "M0,0@0-4 !MissingNumber@14"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(segments(text).as_str(), expected, "{text:?}");
+        assert_eq!(steps(text).contains('!'), expected.contains('!'), "{text:?}");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn one_comma_behind_a_command_is_read() {
+    let cases = [
+        ("M1 1,L2 2", "M1,1@0-4 L2,2@5-9"),
+        ("M1 1 , L2 2 , z", "M1,1@0-4 L2,2@7-11 +Z@14-15"),
+        ("M1 1,", "M1,1@0-4"),
+        ("M1 1a1 1 0 0 1 2 2, ", "M1,1@0-4 +A(1,1 0 0 1) 2,2@4-18"),
+        ("M1 1,,L2 2", "M1,1@0-4 !StrayComma@5"),
+        ("M1 1,,", "M1,1@0-4 !StrayComma@5"),
+        ("M1 1,2 2", "M1,1@0-4 L2,2@5-8"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(segments(text).as_str(), expected, "{text:?}");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn steps_are_absolute() {
+    let cases = [
+        ("m1 2 3 4", "M1,2 L4,6"),
+        ("M1 2l3 4H9h1V8v-1", "M1,2 L4,6 L9,6 L10,6 L10,8 L10,7"),
+        // A new subpath begins where the last one did.
+        ("M1 2L5 5zl1 1m1 1h1", "M1,2 L5,5 Z L2,3 M3,4 L4,4"),
+        ("M1 1L5 5Zm1 1", "M1,1 L5,5 Z M2,2"),
+        ("M1 1c1 0 2 0 3 1", "M1,1 C2,1;3,1;4,2"),
+        ("M0 0C0 5 5 10 10 10S20 5 20 0s1 1 2 2", "M0,0 C0,5;5,10;10,10 C15,10;20,5;20,0 C20,-5;21,1;22,2"),
+        // Without a curve of the same kind before it there is nothing to mirror.
+        ("M1 1S2 2 3 3", "M1,1 C1,1;2,2;3,3"),
+        ("M1 1Q5 5 3 3S6 6 7 7", "M1,1 Q5,5;3,3 C3,3;6,6;7,7"),
+        ("M0 0Q5 5 10 0T20 0t10 0", "M0,0 Q5,5;10,0 Q15,-5;20,0 Q25,5;30,0"),
+        ("M1 1T3 3T5 5", "M1,1 Q1,1;3,3 Q5,5;5,5"),
+        ("M1 1C5 5 6 6 3 3T5 5", "M1,1 C5,5;6,6;3,3 Q3,3;5,5"),
+        ("M0 0Q5 5 10 0L20 0T30 0", "M0,0 Q5,5;10,0 L20,0 Q20,0;30,0"),
+        ("M0 0q5 5 10 0q5 5 10 0", "M0,0 Q5,5;10,0 Q15,5;20,0"),
+        ("M10 10a5 -6 7 1 0 1 2l1 1", "M10,10 A(5,-6 7 1 0) 11,12 L12,13"),
+        ("M10 10A5 6 7 1 0 1 2", "M10,10 A(5,6 7 1 0) 1,2"),
+        // The sign of a 0 stays.
+        ("M-0-0H-0V-0", "M-0,-0 L-0,-0 L-0,-0"),
+    ];
+    for &(text, expected) in cases.iter() {
+        assert_eq!(steps(text).as_str(), expected, "{text:?}");
+    }
+    let mut ends: usize = 0;
+    let xs = [0.0, 1.0, 2.0, 3.0, 4.0];
+    for step in Steps::new("M0 0L1 0Q0 0 2 0C0 0 0 0 3 0A1 1 0 0 0 4 0Z") {
+        ends = match step.ok().unwrap().end() {
+            Some(p) => {
+                assert!(xs.get(ends) == Some(&p.x()));
+                ends.saturating_add(1)
+            }
+            None => ends.saturating_add(100),
+        };
+    }
+    assert!(ends == 105);
+}
+
+#[partial]
+#[unconfined]
+fn curves(text: &str) -> (Point, Vec<Step>) {
+    let mut from = Point::new(0.0, 0.0);
+    for step in Steps::new(text) {
+        match step.ok().unwrap() {
+            Step::Arc(arc) => return (from, arc.curves(from)),
+            other => from = other.end().unwrap(),
+        }
+    }
+    (from, Vec::new())
+}
+
+#[partial]
+#[unconfined]
+fn cubic(step: Step) -> (Point, Point, Point) {
+    match step {
+        Step::Cubic(a, b, c) => (a, b, c),
+        _ => panic!("no curve"),
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn arcs_become_curves() {
+    let k = 5.522847498307936;
+    // A quarter.
+    let (_, quarter) = curves("M0 0A10 10 0 0 1 10 10");
+    assert!(quarter.len() == 1);
+    let (a, b, c) = cubic(quarter[0]);
+    assert!(are_near(a, Point::new(k, 0.0), 0.000000001) && are_near(b, Point::new(10.0, 10.0 - k), 0.000000001) && c == Point::new(10.0, 10.0));
+    // The other way around, and the longer ways.
+    let (_, other) = curves("M0 0A10 10 0 0 0 10 10");
+    assert!(other.len() == 1 && are_near(cubic(other[0]).0, Point::new(0.0, k), 0.000000001));
+    let (_, long) = curves("M0 0A10 10 0 1 1 10 10");
+    assert!(long.len() == 3 && are_near(cubic(long[0]).2, Point::new(10.0, -10.0), 0.000000001));
+    assert!(are_near(cubic(long[1]).2, Point::new(20.0, 0.0), 0.000000001) && cubic(long[2]).2 == Point::new(10.0, 10.0));
+    let (_, back) = curves("M0 0A10 10 0 1 0 10 10");
+    assert!(back.len() == 3 && are_near(cubic(back[0]).2, Point::new(-10.0, 10.0), 0.000000001));
+    // Half a circle has two.
+    let (_, half) = curves("M0 0A10 10 0 0 1 20 0");
+    assert!(half.len() == 2 && are_near(cubic(half[0]).2, Point::new(10.0, -10.0), 0.000000001));
+    // Nearly all of one has four.
+    assert!(curves("M0 0A10 10 0 1 1 0 .01").1.len() == 4);
+}
+
+/// How far the point at `t` of a curve is from the ellipse with this center, these radii and this turn, 0 on it.
+#[partial]
+#[unconfined]
+fn strays(from: Point, curve: (Point, Point, Point), t: f64, center: Point, radii: Point, degrees: f64) -> f64 {
+    let (t, s) = (real(t), real(1.0) - real(t));
+    let three = real(3.0);
+    let of = |a: f64, b: f64, c: f64, d: f64| s * s * s * real(a) + three * s * s * t * real(b) + three * s * t * t * real(c) + t * t * t * real(d);
+    let x = of(from.x(), curve.0.x(), curve.1.x(), curve.2.x()) - real(center.x());
+    let y = of(from.y(), curve.0.y(), curve.1.y(), curve.2.y()) - real(center.y());
+    let (sine, cosine) = radians(degrees).sin_cos();
+    let (sine, cosine) = (real(sine), real(cosine));
+    let u = (x * cosine + y * sine) / real(radii.x());
+    let v = (y * cosine - x * sine) / real(radii.y());
+    held(((u * u + v * v).sqrt() - real(1.0)).abs())
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn curves_lie_on_the_ellipse() {
+    // An ellipse of radii 30 and 10, turned by 40 degrees around 100, 50, and arcs between points on it.
+    let (center, radii) = (Point::new(100.0, 50.0), Point::new(30.0, 10.0));
+    let turned = matrix("translate(100 50) rotate(40) scale(30 10)");
+    let on = |degrees: Real| {
+        let (s, c) = radians(held(degrees)).sin_cos();
+        turned.apply(Point::new(c, s))
+    };
+    // How far each arc goes, and how many curves that takes.
+    let arcs = [
+        (10.0, 30.0, 1),
+        (100.0, 170.0, 2),
+        (200.0, 190.0, 3),
+        (300.0, 350.0, 4),
+        (50.0, -80.0, 1),
+        (0.0, -200.0, 3),
+        (77.0, -359.0, 4),
+    ];
+    let parts = |k: usize| real(f64::rounded_from(k as i64));
+    for &(begin, turn, count) in arcs.iter() {
+        let (begin, whole) = (real(begin), real(turn));
+        let from = on(begin);
+        let arc = Arc::new(radii, 40.0, turn > 180.0 || turn < -180.0, turn > 0.0, on(begin + whole));
+        let all = arc.curves(from);
+        assert!(all.len() == count);
+        let mut here = from;
+        for k in 0..count {
+            let curve = cubic(all[k]);
+            let done = parts(k) + real(1.0);
+            for &t in [0.0, 0.2, 0.5, 0.7, 1.0].iter() {
+                assert!(strays(here, curve, t, center, radii, 40.0) < 0.0003);
+            }
+            // Each ends the same part of the turn further on.
+            assert!(are_near(curve.2, on(begin + whole * done / parts(count)), 0.00001));
+            here = curve.2;
+        }
+        assert!(here == arc.to());
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn arcs_are_corrected_as_the_standard_says() {
+    // To where it begins: nothing. A radius of 0: a line.
+    assert!(curves("M5 5A10 10 0 1 1 5 5").1.len() == 0);
+    assert!(curves("M5 5A0 10 0 1 1 9 5").1 == [Step::Line(Point::new(9.0, 5.0))] && curves("M5 5A10 0 0 1 1 9 5").1 == [Step::Line(Point::new(9.0, 5.0))]);
+    // The sign of a radius does not count.
+    assert!(curves("M0 0A-30 10 20 0 1 9 5").1 == curves("M0 0A30 10 20 0 1 9 5").1 && curves("M0 0A30 -10 20 0 1 9 5").1 == curves("M0 0A30 10 20 0 1 9 5").1);
+    // Radii that do not reach grow in proportion.
+    for &small in ["M0 0A1 1 0 0 1 20 0", "M0 0A1e-300 1e-300 0 0 1 20 0", "M0 0A.5 .5 0 1 1 20 0"].iter() {
+        let (_, grown) = curves(small);
+        assert!(grown.len() == 2);
+        assert!(are_near(cubic(grown[0]).2, Point::new(10.0, -10.0), 0.000001), "{small}");
+    }
+    let (from, grown) = curves("M0 0A2 1 0 0 1 20 0");
+    assert!(grown.len() == 2);
+    assert!(are_near(cubic(grown[0]).2, Point::new(10.0, -5.0), 0.000001) && strays(from, cubic(grown[0]), 0.5, Point::new(10.0, 0.0), Point::new(10.0, 5.0), 0.0) < 0.0003);
+    // The numbers stay as written until then.
+    assert_eq!(steps("M0 0A-1 2 400 0 1 20 0").as_str(), "M0,0 A(-1,2 400 0 1) 20,0");
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn extreme_arcs_stay_finite() {
+    let hard = [
+        "M0 0A1e308 1e308 0 0 1 1 1",
+        "M0 0A1e308 1e308 0 1 1 1 1",
+        "M0 0A1e-308 1e308 45 1 0 1 1",
+        "M-1e308 -1e308A1 1 0 1 1 1e308 1e308",
+        "M-1e308 0A1e308 1e-308 1e308 0 0 1e308 1e308",
+        "M0 0A1 1 0 1 1 1e-320 0",
+        "M0 0A1e20 1e20 0 0 1 1 0",
+    ];
+    for &text in hard.iter() {
+        let (from, all) = curves(text);
+        assert!(all.len() > 0 && all.len() <= 4, "{text}");
+        for &step in all.iter() {
+            let step = step.mapped(&Matrix::rotate(30.0));
+            let p = step.end().unwrap();
+            assert!(p.x().is_finite() && p.y().is_finite() && from.x().is_finite());
+        }
+    }
+    // An arc of a huge circle is a line for the eye.
+    let (_, flat) = curves("M0 0A1e12 1e12 0 0 1 1 0");
+    assert!(flat.len() == 1 && are_near(cubic(flat[0]).0, Point::new(0.3333333333333333, 0.0), 0.000001));
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn arcs_are_mapped() {
+    let matrices = [
+        "translate(5 6)",
+        "scale(2)",
+        "scale(2 5)",
+        "scale(-1 1)",
+        "scale(3 -.5)",
+        "rotate(30)",
+        "rotate(90) scale(2)",
+        "skewX(30)",
+        "matrix(1 2 3 4 5 6)",
+        "matrix(1 2 -3 1 0 0)",
+        "scale(1e150)",
+        "scale(1e-150 2e-150) rotate(10)",
+    ];
+    let arcs = ["M1 2A10 10 0 0 1 9 12", "M1 2A30 10 0 1 0 9 12", "M1 2A30 10 25 0 0 9 12", "M1 2A5 40 -70 1 1 9 12", "M1 2A1 2 30 0 1 90 12", "M1 2A-30 10 25 1 1 9 12"];
+    for &text in matrices.iter() {
+        let m = matrix(text);
+        for &path in arcs.iter() {
+            let (from, all) = curves(path);
+            let mut arc = Step::Close;
+            for step in Steps::new(path) {
+                arc = step.ok().unwrap();
+            }
+            let Step::Arc(mapped) = arc.mapped(&m) else { panic!("no arc") };
+            let there = mapped.curves(m.apply(from));
+            assert!(there.len() == all.len(), "{text} {path}");
+            // The curves of the new arc are the old curves, mapped.
+            let parts = m.parts();
+            let size = parts[0].abs().max(parts[1].abs()).max(parts[2].abs()).max(parts[3].abs());
+            for k in 0..all.len() {
+                let (a, b, c) = cubic(all[k].mapped(&m));
+                let (x, y, z) = cubic(there[k]);
+                let within = held(real(0.000001) * real(size));
+                assert!(are_near(a, x, within) && are_near(b, y, within) && are_near(c, z, within), "{text} {path}");
+            }
+        }
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn mapped_arcs_are_simple_where_they_can_be() {
+    let mapped = |m: &str, path: &str| {
+        let mut out = String::new();
+        for step in Steps::new(path) {
+            if let Ok(Step::Arc(a)) = step {
+                out = match a.mapped(&matrix(m)) {
+                    Step::Arc(a) => arc(a),
+                    Step::Line(to) => format!("L{}", at(to)),
+                    _ => String::from("?"),
+                };
+            }
+        }
+        out
+    };
+    let cases = [
+        // Moved, it keeps its numbers, right or wrong.
+        ("translate(1 1)", "M0 0A-1 2 400 0 1 20 0", "(-1,2 400 0 1) 21,1"),
+        ("scale(2)", "M0 0A10 5 0 0 1 20 0", "(20,10 0 0 1) 40,0"),
+        ("scale(2 3)", "M0 0A10 5 0 1 1 20 0", "(20,15 0 1 1) 40,0"),
+        // A mirror turns it.
+        ("scale(-1 1)", "M0 0A10 5 0 0 1 20 0", "(10,5 0 0 0) -20,0"),
+        ("scale(-1)", "M0 0A10 5 0 0 1 20 0", "(10,5 0 0 1) -20,0"),
+        // A circle stays one without a turn.
+        ("rotate(90)", "M0 0A10 10 0 0 1 20 0", "(10,10 0 0 1) 0,20"),
+        // No ellipse is left.
+        ("scale(1 0)", "M0 0A10 5 0 0 1 20 7", "L20,0"),
+        ("matrix(1 1 1 1 0 0)", "M0 0A10 5 0 0 1 20 7", "L27,27"),
+        ("scale(0)", "M0 0A10 5 0 0 1 20 7", "L0,0"),
+        ("rotate(90)", "M0 0A10 0 0 0 1 20 0", "L0,20"),
+    ];
+    for &(m, path, expected) in cases.iter() {
+        assert_eq!(mapped(m, path).as_str(), expected, "{m} {path}");
+    }
+    // Flattened, the curves of the arc still go as far as it did.
+    let mut low: f64 = 0.0;
+    for step in curves("M0 0A10 10 0 1 1 10 10").1.iter() {
+        let p = step.mapped(&matrix("scale(0 1)")).end().unwrap();
+        assert!(p.x() == 0.0);
+        low = low.min(p.y());
+    }
+    assert!(near(low, -10.0, 0.000001));
+}
+
+#[partial]
+#[unconfined]
+fn written(text: &str) -> String {
+    let mut out = PathWriter::new();
+    for step in Steps::new(text) {
+        assert!(out.push(&step.ok().unwrap()) == Ok(()));
+    }
+    out.finish()
+}
+
+#[partial]
+#[unconfined]
+fn rewritten(text: &str) -> String {
+    let mut out = PathWriter::new();
+    for segment in Segments::new(text) {
+        assert!(out.push_segment(&segment.ok().unwrap()) == Ok(()));
+    }
+    out.finish()
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn paths_are_written() {
+    let cases = [
+        ("m 1 2 3 4 h1 v 1 z", "M1 2L4 6L5 6L5 7Z", "m1 2l3 4h1v1z"),
+        ("M1-2,.5.5", "M1-2L0.5 0.5", "M1-2L0.5 0.5"),
+        ("M0 0C1 2-3 4 5-6S1 1 2 2", "M0 0C1 2-3 4 5-6C13-16 1 1 2 2", "M0 0C1 2-3 4 5-6S1 1 2 2"),
+        ("M0 0q1 2 3 4t1 1", "M0 0Q1 2 3 4Q5 6 4 5", "M0 0q1 2 3 4t1 1"),
+        ("M0 0a1 2 3 0110-11", "M0 0A1 2 3 0 1 10-11", "M0 0a1 2 3 0 1 10-11"),
+        ("M0 0A1 2-3 1 0-1 1", "M0 0A1 2-3 1 0-1 1", "M0 0A1 2-3 1 0-1 1"),
+        ("M-0 0", "M-0 0", "M-0 0"),
+        ("M1e300 1e-300L123456789012345 0.00001", "M1e300 1e-300L123456789012345 0.00001", "M1e300 1e-300L123456789012345 0.00001"),
+        // The comma that is read beyond the grammar is never written.
+        ("M1 1,L2 2,", "M1 1L2 2", "M1 1L2 2"),
+        ("", "", ""),
+    ];
+    for &(text, absolute, same) in cases.iter() {
+        assert_eq!(written(text).as_str(), absolute, "{text:?}");
+        assert_eq!(rewritten(text).as_str(), same, "{text:?}");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn a_path_begins_with_a_move() {
+    let p = Point::new(1.0, 1.0);
+    let mut out = PathWriter::new();
+    for step in [Step::Line(p), Step::Close, Step::Quad(p, p), Step::Cubic(p, p, p), Step::Arc(Arc::new(p, 0.0, true, true, p))].iter() {
+        assert!(out.push(step) == Err(WriteError) && out.text() == "");
+    }
+    for segment in Segments::new("M0 0l1 1").skip(1) {
+        assert!(out.push_segment(&segment.ok().unwrap()) == Err(WriteError) && out.text() == "");
+    }
+    assert!(out.push(&Step::Move(p)) == Ok(()) && out.push(&Step::Line(p)) == Ok(()));
+    // Behind a Close any step may stand.
+    assert!(out.push(&Step::Close) == Ok(()) && out.push(&Step::Line(p)) == Ok(()) && out.text() == "M1 1L1 1ZL1 1");
+    assert_eq!(steps(out.text()).as_str(), "M1,1 L1,1 Z L1,1");
+    assert_eq!(WriteError.to_string().as_str(), "path data must begin with a move");
+}
+
+/// Numbers that are the same each time, from hard ones and from any bits at all.
+#[derive(Drop)]
+struct Chance {
+    state: u64,
+}
+
+impl Chance {
+    #[partial]
+    #[unconfined]
+    fn next(&mut self) -> u64 {
+        self.state = self.state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        self.state ^ (self.state >> 29)
+    }
+
+    #[partial]
+    #[unconfined]
+    fn number(&mut self) -> f64 {
+        let hard = [0.0, -0.0, 1.0, -1.0, 0.1, -0.5, 1e21, -1e-7, f64::MAX, f64::MIN, 5e-324, 0.00001, 0.000009999, 999999999999999.0, 1e15, 0.30000000000000004];
+        let pick = self.next();
+        if pick % 3 == 0 {
+            hard[(pick / 3 % 16) as usize]
+        } else if pick % 3 == 1 {
+            held(real(f64::rounded_from((self.next() % 2000001) as i64)) / real(1000.0) - real(1000.0))
+        } else {
+            let any = f64::from_bits(self.next());
+            if any.is_finite() { any } else { 7.0 }
+        }
+    }
+
+    #[partial]
+    #[unconfined]
+    fn point(&mut self) -> Point {
+        Point::new(self.number(), self.number())
+    }
+}
+
+/// Whether two are the same to the last bit, the sign of 0 too.
+#[partial]
+#[unconfined]
+fn same_bits(a: Point, b: Point) -> bool {
+    a.x().to_bits() == b.x().to_bits() && a.y().to_bits() == b.y().to_bits()
+}
+
+#[partial]
+#[unconfined]
+fn are_same(a: Step, b: Step) -> bool {
+    match (a, b) {
+        (Step::Move(p), Step::Move(q)) | (Step::Line(p), Step::Line(q)) => same_bits(p, q),
+        (Step::Quad(c, p), Step::Quad(d, q)) => same_bits(c, d) && same_bits(p, q),
+        (Step::Cubic(c, e, p), Step::Cubic(d, f, q)) => same_bits(c, d) && same_bits(e, f) && same_bits(p, q),
+        (Step::Arc(c), Step::Arc(d)) => {
+            same_bits(c.radii(), d.radii())
+                && same_bits(c.to(), d.to())
+                && c.rotation().to_bits() == d.rotation().to_bits()
+                && c.is_large() == d.is_large()
+                && c.is_sweep() == d.is_sweep()
+        }
+        (Step::Close, Step::Close) => true,
+        _ => false,
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn what_is_written_reads_back_the_same() {
+    let mut chance = Chance { state: 1 };
+    for _ in 0..300 {
+        let mut made: Vec<Step> = Vec::new();
+        let mut out = PathWriter::new();
+        made.push(Step::Move(chance.point()));
+        for _ in 0..20 {
+            let step = match chance.next() % 6 {
+                0 => Step::Move(chance.point()),
+                1 => Step::Line(chance.point()),
+                2 => Step::Quad(chance.point(), chance.point()),
+                3 => Step::Cubic(chance.point(), chance.point(), chance.point()),
+                4 => Step::Arc(Arc::new(chance.point(), chance.number(), chance.next() % 2 == 0, chance.next() % 2 == 0, chance.point())),
+                _ => Step::Close,
+            };
+            made.push(step);
+        }
+        for step in made.iter() {
+            assert!(out.push(step) == Ok(()));
+        }
+        let text = out.finish();
+        let mut again: Vec<Step> = Vec::new();
+        for step in Steps::new(text.as_str()) {
+            again.push(step.ok().unwrap());
+        }
+        assert!(again.len() == made.len());
+        for k in 0..made.len() {
+            assert!(are_same(again[k], made[k]), "{text}");
+        }
+        // Written as segments it is the same text.
+        assert_eq!(rewritten(text.as_str()).as_str(), text.as_str());
+        assert!(text.len() <= made.len().saturating_mul(175));
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn mistakes_are_told() {
+    let cases = [
+        (SvgErrorKind::MissingMove, "path data does not begin with M or m"),
+        (SvgErrorKind::UnknownCommand, "no command of path data"),
+        (SvgErrorKind::MissingNumber, "a number is missing"),
+        (SvgErrorKind::BadFlag, "a flag of an arc is neither 0 nor 1"),
+        (SvgErrorKind::StrayComma, "a comma that parts nothing"),
+        (SvgErrorKind::OddNumber, "the last number of the points has no partner"),
+        (SvgErrorKind::UnknownFunction, "no transform function"),
+        (SvgErrorKind::MissingBracket, "a bracket is missing"),
+        (SvgErrorKind::WrongCount, "the transform function does not take this many numbers"),
+        (SvgErrorKind::UnknownUnit, "an unknown unit"),
+        (SvgErrorKind::UnknownWord, "no word of preserveAspectRatio"),
+        (SvgErrorKind::NegativeSize, "a width or height below 0"),
+        (SvgErrorKind::Extra, "there is more after the end"),
+    ];
+    for &(kind, expected) in cases.iter() {
+        assert_eq!(SvgError::new(kind, 7).to_string().as_str(), expected);
+    }
+}
+
+/// The least of three times that it takes to read `text` as all of the languages, in microseconds.
+#[partial]
+#[unconfined]
+fn time(text: &str) -> u128 {
+    let mut least = u128::MAX;
+    for _ in 0..3 {
+        let start = Instant::now();
+        let mut count: usize = 0;
+        for step in Steps::new(text) {
+            if step.is_ok() {
+                count = count.saturating_add(1);
+            }
+        }
+        for found in [Points::new(text).count(), Numbers::new(text).count(), Lengths::new(text).count(), Transforms::new(text).count()].iter() {
+            count = count.saturating_add(*found);
+        }
+        if Matrix::parse(text).is_ok() && ViewBox::parse(text).is_ok() && Fit::parse(text).is_ok() && Angle::parse(text).is_ok() {
+            count = count.saturating_add(1);
+        }
+        assert!(count <= text.len().saturating_mul(6).saturating_add(6));
+        least = least.min(start.elapsed().as_micros());
+    }
+    least
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn time_grows_with_the_text() {
+    let texts: [(&str, &str, &str); 16] = [
+        ("", "9", ""),
+        ("M0 0L.", "1", ""),
+        ("1e", "9", ""),
+        ("M0 0", "h1", ""),
+        ("M0 0", " 1", ""),
+        ("M0 0a", "1 1 0 0110 10 ", ""),
+        ("M", ".1", ""),
+        ("1", "-1", ""),
+        ("", " ", ""),
+        ("M0 0", " ", "z"),
+        ("scale(1", " ", ")"),
+        ("", "scale(1)", ""),
+        ("", "rotate(1,2,3),", "scale(1)"),
+        ("", "z", ""),
+        ("1", "p", ""),
+        ("M0 0", "z", ""),
+    ];
+    for &(before, again, after) in texts.iter() {
+        let make = |n: usize| format!("{before}{}{after}", again.repeat(n.checked_div(again.len()).unwrap_or(0)));
+        let (few, many) = (time(make(20000).as_str()), time(make(200000).as_str()));
+        assert!(many <= few.max(200).saturating_mul(40), "{again:?}: {few} and {many} microseconds");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn the_examples_do_what_they_say() {
+    // Move every point and write it back.
+    let mut out = PathWriter::new();
+    for step in Steps::new("m10 10 h20 a5 5 0 0 1 5 5 z") {
+        assert!(out.push(&step.ok().unwrap().mapped(&Matrix::translate(100.0, 0.0))) == Ok(()));
+    }
+    assert_eq!(out.finish().as_str(), "M110 10L130 10A5 5 0 0 1 135 15Z");
+    assert!(fitted("xMidYMid slice", "0 0 100 50", 210.0, 297.0) == [5.94, 0.0, 0.0, 5.94, -192.0, 0.0]);
+}

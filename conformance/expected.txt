@@ -1,0 +1,905 @@
+resvg/shapes/path/A.svg	viewBox	0 0 200 200
+resvg/shapes/path/A.svg	path	!
+resvg/shapes/path/M-A-s.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-A-s.svg	path	M30,40 A(40,30 20 1 1) 150,100 C150,100;170,130;70,150
+resvg/shapes/path/M-A-t.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-A-t.svg	path	M30,40 A(40,30 20 1 1) 150,100 Q150,100;70,150
+resvg/shapes/path/M-A-trimmed.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-A-trimmed.svg	transform	translate(10,40)
+resvg/shapes/path/M-A-trimmed.svg	path	M10,-20 A(5.5,0.3 -4 0 1) 0,-0.1
+resvg/shapes/path/M-A-trimmed.svg	path	M10,-20 A(5.5,0.3 -4 0 1) 0,-0.1
+resvg/shapes/path/M-A.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-A.svg	path	M30,40 A(40,30 20 1 1) 150,100
+resvg/shapes/path/M-C-S.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-C-S.svg	path	M30,40 C16,137;171,45;100,90 C29,135;171,45;180,155
+resvg/shapes/path/M-C.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-C.svg	path	M30,40 C16,137;171,45;180,155
+resvg/shapes/path/M-H-H-implicit.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-H-H-implicit.svg	path	M30,40 L50,40 L150,40
+resvg/shapes/path/M-H-H.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-H-H.svg	path	M30,40 L50,40 L150,40
+resvg/shapes/path/M-H.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-H.svg	path	M30,40 L150,40
+resvg/shapes/path/M-L-L-Z-rel.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-L-L-Z-rel.svg	path	M30,40 L100,150 L160,110 Z
+resvg/shapes/path/M-L-L-Z.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-L-L-Z.svg	path	M30,40 L100,150 L160,110 Z
+resvg/shapes/path/M-L-L-implicit.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-L-L-implicit.svg	path	M30,40 L150,160 L100,50
+resvg/shapes/path/M-L-M-L.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-L-M-L.svg	path	M30,40 L100,150 M180,30 L120,140
+resvg/shapes/path/M-L-M-Z.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-L-M-Z.svg	path	M30,40 L100,150 M180,30 Z
+resvg/shapes/path/M-L-M.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-L-M.svg	path	M30,40 L100,150 M180,30
+resvg/shapes/path/M-L-Z-A.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-L-Z-A.svg	path	M10,50 L10,10 L50,10 Z A(5,5 0 0 1) 150,150
+resvg/shapes/path/M-L-Z-L-L.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-L-Z-L-L.svg	path	M10,10 L10,20 L20,10 Z L100,100 L120,100
+resvg/shapes/path/M-L.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-L.svg	path	M30,40 L150,160
+resvg/shapes/path/M-M-implicit-M-implicit.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-M-implicit-M-implicit.svg	path	M30,40 L110,160 L150,60
+resvg/shapes/path/M-M-rel.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-M-rel.svg	path	M30,40 M80,100
+resvg/shapes/path/M-M.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-M.svg	path	M30,40 M50,60
+resvg/shapes/path/M-Q-T-rel.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-Q-T-rel.svg	path	M30,40 Q171,45;100,90 Q29,135;160,170
+resvg/shapes/path/M-Q-T.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-Q-T.svg	path	M30,40 Q171,45;100,90 Q29,135;160,180
+resvg/shapes/path/M-Q-rel-T-rel.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-Q-rel-T-rel.svg	path	M30,40 Q201,85;80,80 Q-41,75;140,160
+resvg/shapes/path/M-Q.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-Q.svg	path	M30,40 Q171,45;180,155
+resvg/shapes/path/M-S-S.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-S-S.svg	path	M30,40 C30,40;160,45;160,140 C160,235;45,160;50,60
+resvg/shapes/path/M-S.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-S.svg	path	M30,40 C30,40;171,45;180,155
+resvg/shapes/path/M-T-Q-rel.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-T-Q-rel.svg	path	M30,30 Q30,30;40,140 Q70,240;160,110
+resvg/shapes/path/M-T-Q.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-T-Q.svg	path	M30,30 Q30,30;40,140 Q80,180;170,30
+resvg/shapes/path/M-T-S-rel.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-T-S-rel.svg	path	M30,30 Q30,30;40,170 C40,170;130,150;130,80
+resvg/shapes/path/M-T-S.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-T-S.svg	path	M30,30 Q30,30;40,170 C40,170;170,170;170,30
+resvg/shapes/path/M-T-T-rel.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-T-T-rel.svg	path	M30,30 Q30,30;40,140 Q50,250;140,110
+resvg/shapes/path/M-T-T.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-T-T.svg	path	M30,30 Q30,30;40,140 Q50,250;170,30
+resvg/shapes/path/M-T.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-T.svg	path	M30,40 Q30,40;180,155
+resvg/shapes/path/M-V-V-implicit.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-V-V-implicit.svg	path	M30,40 L30,50 L30,150
+resvg/shapes/path/M-V-V.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-V-V.svg	path	M30,40 L30,50 L30,150
+resvg/shapes/path/M-V.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-V.svg	path	M30,40 L30,150
+resvg/shapes/path/M-Z.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-Z.svg	path	M30,40 Z
+resvg/shapes/path/M-rel-M-rel-implicit-M-rel-implicit.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-rel-M-rel-implicit-M-rel-implicit.svg	path	M30,40 L140,160 L120,30
+resvg/shapes/path/M-rel-M.svg	viewBox	0 0 200 200
+resvg/shapes/path/M-rel-M.svg	path	M30,40 M50,60
+resvg/shapes/path/M.svg	viewBox	0 0 200 200
+resvg/shapes/path/M.svg	path	M100,100
+resvg/shapes/path/empty.svg	viewBox	0 0 200 200
+resvg/shapes/path/empty.svg	path	
+resvg/shapes/path/extra-spaces.svg	viewBox	0 0 200 200
+resvg/shapes/path/extra-spaces.svg	path	M30,40 L110,160 L150,60
+resvg/shapes/path/extra-spaces.svg	path	M30,40 L110,160 L150,60
+resvg/shapes/path/invalid-data-in-L.svg	viewBox	0 0 200 200
+resvg/shapes/path/invalid-data-in-L.svg	path	M30,40 L110,160
+resvg/shapes/path/invalid-data-in-L.svg	path	M30,40 L110,160 !
+resvg/shapes/path/invalid-transform.svg	viewBox	0 0 200 200
+resvg/shapes/path/invalid-transform.svg	path	M30,40 C16,137;171,45;180,155
+resvg/shapes/path/invalid-transform.svg	transform	!
+resvg/shapes/path/missing-coordinate-in-L.svg	viewBox	0 0 200 200
+resvg/shapes/path/missing-coordinate-in-L.svg	path	M30,40 L110,160
+resvg/shapes/path/missing-coordinate-in-L.svg	path	M30,40 L110,160 !
+resvg/shapes/path/multi-line-data.svg	viewBox	0 0 200 200
+resvg/shapes/path/multi-line-data.svg	path	M30,40 L110,160 L150,60
+resvg/shapes/path/multi-line-data.svg	path	M30,40 L110,160 L150,60
+resvg/shapes/path/negative-large-arc-flag-value.svg	viewBox	0 0 200 200
+resvg/shapes/path/negative-large-arc-flag-value.svg	path	M100,100 L75,100 A(25,25 0 1 0) 100,75 Z
+resvg/shapes/path/negative-large-arc-flag-value.svg	path	M100,100 L75,100 !
+resvg/shapes/path/negative-sweep-flag-value.svg	viewBox	0 0 200 200
+resvg/shapes/path/negative-sweep-flag-value.svg	path	M100,100 L75,100 A(25,25 0 1 1) 100,125 Z
+resvg/shapes/path/negative-sweep-flag-value.svg	path	M100,100 L75,100 !
+resvg/shapes/path/no-commawsp-after-sweep-flag.svg	viewBox	0 0 200 200
+resvg/shapes/path/no-commawsp-after-sweep-flag.svg	path	M100,100 L125,100 A(25,25 0 1 1) 100,75 Z
+resvg/shapes/path/no-commawsp-after-sweep-flag.svg	path	M100,100 L125,100 A(25,25 0 1 1) 100,75 Z
+resvg/shapes/path/no-commawsp-before-arc-flags.svg	viewBox	0 0 200 200
+resvg/shapes/path/no-commawsp-before-arc-flags.svg	path	M100,100 L75,100 A(25,25 0 1 0) 100,75 Z
+resvg/shapes/path/no-commawsp-before-arc-flags.svg	path	M100,100 L75,100 !
+resvg/shapes/path/no-commawsp-between-and-after-arc-flags.svg	viewBox	0 0 200 200
+resvg/shapes/path/no-commawsp-between-and-after-arc-flags.svg	path	M100,100 L75,100 A(25,25 0 1 1) 100,125 Z
+resvg/shapes/path/no-commawsp-between-and-after-arc-flags.svg	path	M100,100 L75,100 A(25,25 0 1 1) 100,125 Z
+resvg/shapes/path/no-commawsp-between-arc-flags.svg	viewBox	0 0 200 200
+resvg/shapes/path/no-commawsp-between-arc-flags.svg	path	M100,100 L125,100 A(25,25 0 1 0) 100,125 Z
+resvg/shapes/path/no-commawsp-between-arc-flags.svg	path	M100,100 L125,100 A(25,25 0 1 0) 100,125 Z
+resvg/shapes/path/numeric-character-references.svg	viewBox	0 0 200 200
+resvg/shapes/path/numeric-character-references.svg	path	M10,10 L190,190
+resvg/shapes/path/numeric-character-references.svg	path	M10,10 L190,190
+resvg/shapes/path/out-of-range-large-arc-flag-value.svg	viewBox	0 0 200 200
+resvg/shapes/path/out-of-range-large-arc-flag-value.svg	path	M100,100 L125,100 A(25,25 0 1 0) 100,125 Z
+resvg/shapes/path/out-of-range-large-arc-flag-value.svg	path	M100,100 L125,100 !
+resvg/shapes/path/out-of-range-sweep-flag-value.svg	viewBox	0 0 200 200
+resvg/shapes/path/out-of-range-sweep-flag-value.svg	path	M100,100 L125,100 A(25,25 0 1 1) 100,75 Z
+resvg/shapes/path/out-of-range-sweep-flag-value.svg	path	M100,100 L125,100 !
+resvg/shapes/polygon/ignore-odd-points.svg	viewBox	0 0 200 200
+resvg/shapes/polygon/ignore-odd-points.svg	path	M20,40 L160,180 L30,150
+resvg/shapes/polygon/ignore-odd-points.svg	points	20,40 160,180 30,150 !odd
+resvg/shapes/polygon/missing-points-attribute.svg	viewBox	0 0 200 200
+resvg/shapes/polygon/not-enough-points.svg	viewBox	0 0 200 200
+resvg/shapes/polygon/not-enough-points.svg	points	20,40 !odd
+resvg/shapes/polygon/simple-case.svg	viewBox	0 0 200 200
+resvg/shapes/polygon/simple-case.svg	path	M20,40 L160,180 L30,150 Z
+resvg/shapes/polygon/simple-case.svg	points	20,40 160,180 30,150
+resvg/shapes/polygon/stop-processing-on-invalid-data.svg	viewBox	0 0 200 200
+resvg/shapes/polygon/stop-processing-on-invalid-data.svg	path	M20,40 L160,180 L30,150
+resvg/shapes/polygon/stop-processing-on-invalid-data.svg	points	20,40 160,180 30,150 !
+resvg/shapes/polyline/ignore-odd-points.svg	viewBox	0 0 200 200
+resvg/shapes/polyline/ignore-odd-points.svg	path	M20,40 L160,180 L30,150
+resvg/shapes/polyline/ignore-odd-points.svg	points	20,40 160,180 30,150 !odd
+resvg/shapes/polyline/missing-points-attribute.svg	viewBox	0 0 200 200
+resvg/shapes/polyline/not-enough-points.svg	viewBox	0 0 200 200
+resvg/shapes/polyline/not-enough-points.svg	points	20,40 !odd
+resvg/shapes/polyline/simple-case.svg	viewBox	0 0 200 200
+resvg/shapes/polyline/simple-case.svg	path	M20,40 L160,180 L30,150
+resvg/shapes/polyline/simple-case.svg	points	20,40 160,180 30,150
+resvg/shapes/polyline/stop-processing-on-invalid-data.svg	viewBox	0 0 200 200
+resvg/shapes/polyline/stop-processing-on-invalid-data.svg	path	M20,40 L160,180 L30,150
+resvg/shapes/polyline/stop-processing-on-invalid-data.svg	points	20,40 160,180 30,150 !
+resvg/structure/svg/preserveAspectRatio-with-viewBox-not-at-zero-pos.svg	viewBox	-50 -100 200 200
+resvg/structure/svg/preserveAspectRatio-with-viewBox-not-at-zero-pos.svg	preserveAspectRatio	Min Min 
+resvg/structure/svg/preserveAspectRatio=none.svg	viewBox	0 0 200 200
+resvg/structure/svg/preserveAspectRatio=none.svg	preserveAspectRatio	Mid Mid none
+resvg/structure/svg/preserveAspectRatio=xMaxYMax-slice.svg	viewBox	0 0 200 200
+resvg/structure/svg/preserveAspectRatio=xMaxYMax-slice.svg	preserveAspectRatio	Max Max slice
+resvg/structure/svg/preserveAspectRatio=xMaxYMax-slice.svg	preserveAspectRatio	Max Max slice
+resvg/structure/svg/preserveAspectRatio=xMaxYMax.svg	viewBox	0 0 200 200
+resvg/structure/svg/preserveAspectRatio=xMaxYMax.svg	preserveAspectRatio	Max Max 
+resvg/structure/svg/preserveAspectRatio=xMidYMid-slice.svg	viewBox	0 0 200 200
+resvg/structure/svg/preserveAspectRatio=xMidYMid-slice.svg	preserveAspectRatio	Mid Mid slice
+resvg/structure/svg/preserveAspectRatio=xMidYMid-slice.svg	preserveAspectRatio	Mid Mid slice
+resvg/structure/svg/preserveAspectRatio=xMidYMid.svg	viewBox	0 0 200 200
+resvg/structure/svg/preserveAspectRatio=xMidYMid.svg	preserveAspectRatio	Mid Mid 
+resvg/structure/svg/preserveAspectRatio=xMinYMin-slice.svg	viewBox	0 0 200 200
+resvg/structure/svg/preserveAspectRatio=xMinYMin-slice.svg	preserveAspectRatio	Min Min slice
+resvg/structure/svg/preserveAspectRatio=xMinYMin-slice.svg	preserveAspectRatio	Min Min slice
+resvg/structure/svg/preserveAspectRatio=xMinYMin.svg	viewBox	0 0 200 200
+resvg/structure/svg/preserveAspectRatio=xMinYMin.svg	preserveAspectRatio	Min Min 
+resvg/structure/transform/default.svg	viewBox	0 0 200 200
+resvg/structure/transform/default.svg	path	M40,40 L160,40 L160,160 L40,160 Z
+resvg/structure/transform/default.svg	transform	matrix(1,0,0,1,0,0)
+resvg/structure/transform/direct-transform.svg	viewBox	0 0 200 200
+resvg/structure/transform/direct-transform.svg	path	M60,20 L140,100 L140,180 L60,100 Z
+resvg/structure/transform/direct-transform.svg	transform	skewY(45)
+resvg/structure/transform/empty.svg	viewBox	0 0 200 200
+resvg/structure/transform/empty.svg	path	M40,40 L160,40 L160,160 L40,160 Z
+resvg/structure/transform/empty.svg	transform	
+resvg/structure/transform/extra-spaces.svg	viewBox	0 0 200 200
+resvg/structure/transform/extra-spaces.svg	path	M87.756,40.104 L178.584,65.268 L108.024,152.136 L17.196,126.972 Z
+resvg/structure/transform/extra-spaces.svg	transform	matrix(0.7569,0.2097,-0.588,0.7239,81,2.76)
+resvg/structure/transform/matrix-no-commas.svg	viewBox	0 0 200 200
+resvg/structure/transform/matrix-no-commas.svg	path	M87.756,40.104 L178.584,65.268 L108.024,152.136 L17.196,126.972 Z
+resvg/structure/transform/matrix-no-commas.svg	transform	matrix(0.7569,0.2097,-0.588,0.7239,81,2.76)
+resvg/structure/transform/matrix.svg	viewBox	0 0 200 200
+resvg/structure/transform/matrix.svg	path	M87.756,40.104 L178.584,65.268 L108.024,152.136 L17.196,126.972 Z
+resvg/structure/transform/matrix.svg	transform	matrix(0.7569,0.2097,-0.588,0.7239,81,2.76)
+resvg/structure/transform/nested-transforms-1.svg	viewBox	0 0 200 200
+resvg/structure/transform/nested-transforms-1.svg	path	M60,20 L140,100 L140,180 L60,100 Z
+resvg/structure/transform/nested-transforms-1.svg	transform	scale(0.5,0.5)
+resvg/structure/transform/nested-transforms-1.svg	transform	skewY(45)
+resvg/structure/transform/nested-transforms-2.svg	viewBox	0 0 200 200
+resvg/structure/transform/nested-transforms-2.svg	transform	translate(40,30)
+resvg/structure/transform/nested-transforms-2.svg	transform	scale(0.5,0.5)
+resvg/structure/transform/nested-transforms-2.svg	transform	skewY(45)
+resvg/structure/transform/numeric-character-references.svg	viewBox	0 0 200 200
+resvg/structure/transform/numeric-character-references.svg	path	M40,40 L160,40 L160,160 L40,160 Z
+resvg/structure/transform/numeric-character-references.svg	transform	matrix(1,0,0,1,0,0)
+resvg/structure/transform/rotate-at-position.svg	viewBox	0 0 200 200
+resvg/structure/transform/rotate-at-position.svg	path	M100,14.64 L183.85,99.5 L100,184.35 L15.15,99.5 Z
+resvg/structure/transform/rotate-at-position.svg	transform	rotate(45,100,50)
+resvg/structure/transform/rotate.svg	viewBox	0 0 200 200
+resvg/structure/transform/rotate.svg	path	M99,14.14 L183.8,99 L99,183.85 L14.14,99 Z
+resvg/structure/transform/rotate.svg	transform	rotate(45,0,0)
+resvg/structure/transform/scale-without-Y.svg	viewBox	0 0 200 200
+resvg/structure/transform/scale-without-Y.svg	path	M40,40 L160,40 L160,160 L40,160 Z
+resvg/structure/transform/scale-without-Y.svg	transform	scale(2,2)
+resvg/structure/transform/scale.svg	viewBox	0 0 200 200
+resvg/structure/transform/scale.svg	path	M40,40 L160,40 L160,160 L40,160 Z
+resvg/structure/transform/scale.svg	transform	scale(1,2)
+resvg/structure/transform/skewX.svg	viewBox	0 0 200 200
+resvg/structure/transform/skewX.svg	path	M20,60 L100,60 L180,140 L100,140 Z
+resvg/structure/transform/skewX.svg	transform	skewX(45)
+resvg/structure/transform/skewY.svg	viewBox	0 0 200 200
+resvg/structure/transform/skewY.svg	path	M60,20 L140,100 L140,180 L60,100 Z
+resvg/structure/transform/skewY.svg	transform	skewY(45)
+resvg/structure/transform/transform-list.svg	viewBox	0 0 200 200
+resvg/structure/transform/transform-list.svg	path	M60,20 L140,100 L140,180 L60,100 Z
+resvg/structure/transform/transform-list.svg	transform	scale(0.5,0.5) skewY(45)
+resvg/structure/transform/translate-without-Y.svg	viewBox	0 0 200 200
+resvg/structure/transform/translate-without-Y.svg	path	M40,40 L160,40 L160,160 L40,160 Z
+resvg/structure/transform/translate-without-Y.svg	transform	translate(20,0)
+resvg/structure/transform/translate.svg	viewBox	0 0 200 200
+resvg/structure/transform/translate.svg	path	M40,40 L160,40 L160,160 L40,160 Z
+resvg/structure/transform/translate.svg	transform	translate(20,30)
+resvg/structure/transform/zeroed-matrix.svg	viewBox	0 0 200 200
+resvg/structure/transform/zeroed-matrix.svg	transform	matrix(0,0,0,0,0,0)
+wpt/coordinate-systems/viewBox-fractional-valid.html	viewBox	0 0 100.5 100
+wpt/import/coords-trans-01-b-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-01-b-manual.svg	transform	translate(0,30)
+wpt/import/coords-trans-01-b-manual.svg	transform	translate(0,10)
+wpt/import/coords-trans-01-b-manual.svg	transform	translate(50,50)
+wpt/import/coords-trans-01-b-manual.svg	transform	translate(150,70) rotate(-90,0,0)
+wpt/import/coords-trans-01-b-manual.svg	transform	translate(250,50) skewX(45)
+wpt/import/coords-trans-01-b-manual.svg	transform	translate(350,50) skewY(45)
+wpt/import/coords-trans-01-b-manual.svg	transform	translate(210,120) scale(2,2)
+wpt/import/coords-trans-01-b-manual.svg	transform	scale(3,2) translate(16.666667,105)
+wpt/import/coords-trans-01-b-manual.svg	transform	translate(200,0)
+wpt/import/coords-trans-01-b-manual.svg	transform	scale(3,2)
+wpt/import/coords-trans-01-b-manual.svg	transform	translate(16.666667,105)
+wpt/import/coords-trans-02-t-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-02-t-manual.svg	transform	translate(0,30)
+wpt/import/coords-trans-02-t-manual.svg	transform	translate(0,10)
+wpt/import/coords-trans-02-t-manual.svg	transform	translate(-30,0) scale(2.5,2.5)
+wpt/import/coords-trans-02-t-manual.svg	transform	translate(50,50)
+wpt/import/coords-trans-02-t-manual.svg	transform	translate(150,70) rotate(-90,0,0)
+wpt/import/coords-trans-02-t-manual.svg	transform	translate(-30,0) scale(2.5,2.5)
+wpt/import/coords-trans-03-t-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-03-t-manual.svg	transform	translate(0,30)
+wpt/import/coords-trans-03-t-manual.svg	transform	translate(0,10)
+wpt/import/coords-trans-03-t-manual.svg	transform	translate(-560,0) scale(2.5,2.5)
+wpt/import/coords-trans-03-t-manual.svg	transform	translate(250,50) skewX(45)
+wpt/import/coords-trans-03-t-manual.svg	transform	translate(350,50) skewY(45)
+wpt/import/coords-trans-03-t-manual.svg	transform	translate(-560,0) scale(2.5,2.5)
+wpt/import/coords-trans-04-t-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-04-t-manual.svg	transform	translate(0,30)
+wpt/import/coords-trans-04-t-manual.svg	transform	translate(60,45) scale(2.5,2.5)
+wpt/import/coords-trans-04-t-manual.svg	transform	translate(40,10) scale(2,2)
+wpt/import/coords-trans-04-t-manual.svg	transform	translate(-364,-230) scale(2.5,2.5)
+wpt/import/coords-trans-05-t-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-05-t-manual.svg	transform	translate(0,30)
+wpt/import/coords-trans-05-t-manual.svg	transform	translate(-90,-450)
+wpt/import/coords-trans-05-t-manual.svg	transform	scale(7.5,5) translate(16.666667,105)
+wpt/import/coords-trans-05-t-manual.svg	transform	translate(-90,-450) scale(2.5,2.5)
+wpt/import/coords-trans-06-t-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-06-t-manual.svg	transform	translate(0,30)
+wpt/import/coords-trans-06-t-manual.svg	transform	translate(-102,-450)
+wpt/import/coords-trans-06-t-manual.svg	transform	scale(7.5,5)
+wpt/import/coords-trans-06-t-manual.svg	transform	translate(16.666667,105)
+wpt/import/coords-trans-06-t-manual.svg	transform	translate(-600,-450) scale(2.5,2.5)
+wpt/import/coords-trans-07-t-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-07-t-manual.svg	transform	rotate(30,0,0) translate(200,100)
+wpt/import/coords-trans-07-t-manual.svg	transform	translate(200,100) rotate(30,0,0)
+wpt/import/coords-trans-08-t-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-08-t-manual.svg	transform	skewX(45) skewY(45)
+wpt/import/coords-trans-08-t-manual.svg	transform	translate(200,0) skewY(45) skewX(45)
+wpt/import/coords-trans-09-t-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-09-t-manual.svg	transform	matrix(0,0,0,0,0,0)
+wpt/import/coords-trans-09-t-manual.svg	transform	matrix(1,0,0,1,100,100)
+wpt/import/coords-trans-09-t-manual.svg	transform	matrix(1.5,0,0,1.5,70,60)
+wpt/import/coords-trans-09-t-manual.svg	transform	matrix(1,0,0.5,1,30,170)
+wpt/import/coords-trans-09-t-manual.svg	transform	matrix(1,0.5,0,1,100,200)
+wpt/import/coords-trans-09-t-manual.svg	transform	matrix(0,1,-1,0,450,0)
+wpt/import/coords-trans-09-t-manual.svg	transform	matrix(1,0.8,0.8,1,300,220)
+wpt/import/coords-trans-10-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-10-f-manual.svg	transform	translate(40,20)
+wpt/import/coords-trans-10-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-10-f-manual.svg	transform	matrix(1,0,0,1,40,20)
+wpt/import/coords-trans-10-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-10-f-manual.svg	transform	translate(0,100)
+wpt/import/coords-trans-10-f-manual.svg	transform	matrix(1,0,0,1,40,20)
+wpt/import/coords-trans-10-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-10-f-manual.svg	transform	translate(40,20)
+wpt/import/coords-trans-10-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-11-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-11-f-manual.svg	transform	scale(1.2,2.5)
+wpt/import/coords-trans-11-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-11-f-manual.svg	transform	matrix(1.2,0,0,2.5,0,0)
+wpt/import/coords-trans-11-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-11-f-manual.svg	transform	translate(0,150)
+wpt/import/coords-trans-11-f-manual.svg	transform	matrix(1.2,0,0,2.5,0,0)
+wpt/import/coords-trans-11-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-11-f-manual.svg	transform	scale(1.2,2.5)
+wpt/import/coords-trans-11-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-12-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-12-f-manual.svg	transform	translate(200,0)
+wpt/import/coords-trans-12-f-manual.svg	transform	rotate(90,0,0)
+wpt/import/coords-trans-12-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-12-f-manual.svg	transform	matrix(0,1,-1,0,0,0)
+wpt/import/coords-trans-12-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-12-f-manual.svg	transform	translate(310,0)
+wpt/import/coords-trans-12-f-manual.svg	transform	matrix(0,1,-1,0,0,0)
+wpt/import/coords-trans-12-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-12-f-manual.svg	transform	rotate(90,0,0)
+wpt/import/coords-trans-12-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-13-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-13-f-manual.svg	transform	skewX(45)
+wpt/import/coords-trans-13-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-13-f-manual.svg	transform	matrix(1,0,1,1,0,0)
+wpt/import/coords-trans-13-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-13-f-manual.svg	transform	translate(0,150)
+wpt/import/coords-trans-13-f-manual.svg	transform	matrix(1,0,1,1,0,0)
+wpt/import/coords-trans-13-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-13-f-manual.svg	transform	skewX(45)
+wpt/import/coords-trans-13-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-14-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-trans-14-f-manual.svg	transform	scale(0.75,0.75) rotate(-20,0,0)
+wpt/import/coords-trans-14-f-manual.svg	transform	skewY(45)
+wpt/import/coords-trans-14-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-14-f-manual.svg	transform	matrix(1,1,0,1,0,0)
+wpt/import/coords-trans-14-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-14-f-manual.svg	transform	translate(0,150)
+wpt/import/coords-trans-14-f-manual.svg	transform	matrix(1,1,0,1,0,0)
+wpt/import/coords-trans-14-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-trans-14-f-manual.svg	transform	skewY(45)
+wpt/import/coords-trans-14-f-manual.svg	path	M20,20 L70,20 L45,60 Z
+wpt/import/coords-transformattr-01-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-01-f-manual.svg	transform	translate(50,50) rotate(45,0,0) skewX(15) scale(0.8,0.8)
+wpt/import/coords-transformattr-02-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-transformattr-02-f-manual.svg	transform	translate(150,0)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	translate(-10,-20) scale(2,2) rotate(45,0,0) translate(5,10)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	translate(-10,-20)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	scale(2,2)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	rotate(45,0,0)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	translate(5,10)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	translate(200,0)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	translate(-10,-20)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	scale(2,2)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	rotate(45,0,0)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	translate(5,10)
+wpt/import/coords-transformattr-02-f-manual.svg	transform	translate(-10,-20) scale(2,2) rotate(45,0,0) translate(5,10)
+wpt/import/coords-transformattr-03-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-transformattr-03-f-manual.svg	transform	translate(10,0)
+wpt/import/coords-transformattr-03-f-manual.svg	transform	translate(10,0)
+wpt/import/coords-transformattr-03-f-manual.svg	transform	translate(10,0)
+wpt/import/coords-transformattr-03-f-manual.svg	path	M340,0 L440,0 L390,200 Z
+wpt/import/coords-transformattr-03-f-manual.svg	transform	translate(10,0)
+wpt/import/coords-transformattr-03-f-manual.svg	path	M330,0 L430,0 L380,200 Z
+wpt/import/coords-transformattr-04-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-transformattr-04-f-manual.svg	transform	scale(2,2)
+wpt/import/coords-transformattr-04-f-manual.svg	transform	scale(2,2)
+wpt/import/coords-transformattr-04-f-manual.svg	transform	scale(2,2)
+wpt/import/coords-transformattr-04-f-manual.svg	path	M330,0 L430,0 L380,200 Z
+wpt/import/coords-transformattr-04-f-manual.svg	transform	scale(2,2)
+wpt/import/coords-transformattr-04-f-manual.svg	path	M165,0 L215,0 L190,100 Z
+wpt/import/coords-transformattr-05-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-transformattr-05-f-manual.svg	transform	translate(50,15)
+wpt/import/coords-transformattr-05-f-manual.svg	transform	matrix(0.9659258262890683,0.25881904510252074,-0.25881904510252074,0.9659258262890683,0,0)
+wpt/import/coords-transformattr-05-f-manual.svg	path	M340,0 L440,0 L390,200 Z
+wpt/import/coords-transformattr-05-f-manual.svg	transform	rotate(15,0,0)
+wpt/import/coords-transformattr-05-f-manual.svg	transform	translate(10,0)
+wpt/import/coords-transformattr-05-f-manual.svg	transform	translate(10,0)
+wpt/import/coords-transformattr-05-f-manual.svg	transform	translate(10,0)
+wpt/import/coords-transformattr-05-f-manual.svg	transform	translate(10,0)
+wpt/import/coords-transformattr-05-f-manual.svg	path	M330,0 L430,0 L380,200 Z
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(0,5)
+wpt/import/coords-viewattr-01-b-manual.svg	path	M10,19 L15,23 L20,19
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(0,30)
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(20,40)
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(10,120)
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(20,190)
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(120,50)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Min Min 
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(70,0)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Mid Mid 
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(0,50)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Max Max 
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(300,50)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Min Min 
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(50,0)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Mid Mid 
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(100,0)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Max Max 
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(120,185)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Min Min slice
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(50,0)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Mid Mid slice
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(100,0)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Max Max slice
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(300,155) translate(0,30)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Min Min slice
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(70,0)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Mid Mid slice
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-01-b-manual.svg	transform	translate(0,50)
+wpt/import/coords-viewattr-01-b-manual.svg	preserveAspectRatio	Max Max slice
+wpt/import/coords-viewattr-01-b-manual.svg	viewBox	0 0 30 40
+wpt/import/coords-viewattr-02-b-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(0,30)
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(20,40)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Mid Mid none
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(10,120)
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(20,190)
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(120,50)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Min Min 
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(70,0)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Mid Mid 
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(0,50)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Max Max 
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(300,50)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Min Min 
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(50,0)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Mid Mid 
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(100,0)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Max Max 
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(120,185)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Min Min slice
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(50,0)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Mid Mid slice
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(100,0)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Max Max slice
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(300,155) translate(0,30)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Min Min slice
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(70,0)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Mid Mid slice
+wpt/import/coords-viewattr-02-b-manual.svg	transform	translate(0,50)
+wpt/import/coords-viewattr-02-b-manual.svg	preserveAspectRatio	Max Max slice
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	path	M20,20 Q180,20;180,180 Q20,180;20,20 Z M20,180 Q20,20;180,20 Q180,180;20,180 Z M100,40 L160,100 L100,160 L40,100 Z
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	path	M20,20 Q180,20;180,180 Q20,180;20,20 Z M20,180 Q20,20;180,20 Q180,180;20,180 Z M100,40 L160,100 L100,160 L40,100 Z
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	path	M20,20 Q180,20;180,180 Q20,180;20,20 Z M20,180 Q20,20;180,20 Q180,180;20,180 Z M100,40 L160,100 L100,160 L40,100 Z
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	path	M20,20 Q180,20;180,180 Q20,180;20,20 Z M20,180 Q20,20;180,20 Q180,180;20,180 Z M100,40 L160,100 L100,160 L40,100 Z
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	path	M20,20 Q180,20;180,180 Q20,180;20,20 Z M20,180 Q20,20;180,20 Q180,180;20,180 Z M100,40 L160,100 L100,160 L40,100 Z
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-03-b-manual.svg	path	M20,20 Q180,20;180,180 Q20,180;20,20 Z M20,180 Q20,20;180,20 Q180,180;20,180 Z M100,40 L160,100 L100,160 L40,100 Z
+wpt/import/coords-viewattr-03-b-manual.svg	viewBox	0 0 200 200
+wpt/import/coords-viewattr-04-f-manual.svg	viewBox	0 0 480 360
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(0,30)
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(20,40)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Mid Mid none
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(10,120)
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(20,190)
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(120,50)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Min Min 
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(70,0)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Mid Mid 
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(0,50)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Max Max 
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(300,50)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Min Min 
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(50,0)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Mid Mid 
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(100,0)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Max Max 
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(120,185)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Min Min slice
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(50,0)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Mid Mid slice
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(100,0)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Max Max slice
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(300,155) translate(0,30)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Min Min slice
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(70,0)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Mid Mid slice
+wpt/import/coords-viewattr-04-f-manual.svg	transform	translate(0,50)
+wpt/import/coords-viewattr-04-f-manual.svg	preserveAspectRatio	Max Max slice
+wpt/import/paths-data-01-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-01-t-manual.svg	path	M210,130 C145,130;110,80;110,80 C110,80;75,25;10,25 M10,130 C75,130;110,80;110,80 C110,80;145,25;210,25
+wpt/import/paths-data-01-t-manual.svg	path	M240,90 C240,120;247,140;290,90 C333,40;340,60;340,90 C340,173;272,56;250,60 C240,60;240,90;240,90 Z
+wpt/import/paths-data-01-t-manual.svg	path	M80,170 C100,170;160,170;180,170 Z
+wpt/import/paths-data-01-t-manual.svg	path	M5,260 C40,260;60,175;55,160 C50,175;70,260;105,260 Z
+wpt/import/paths-data-01-t-manual.svg	path	M200,260 C250,220;250,160;225,160 C200,160;200,220;250,260
+wpt/import/paths-data-01-t-manual.svg	path	M360,100 C420,90;460,140;450,190
+wpt/import/paths-data-01-t-manual.svg	path	M360,210 C360,230;344,246;324,246 C304,246;288,230;288,210 C288,190;304,174;324,174 C344,174;360,190;360,210 Z
+wpt/import/paths-data-01-t-manual.svg	path	M360,325 C320,265;455,225;440,325 Z
+wpt/import/paths-data-02-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-02-t-manual.svg	path	M15,20 Q30,120;130,30 M180,80 Q105,-20;17,20 Z
+wpt/import/paths-data-02-t-manual.svg	path	M372,130 Q272,50;422,10 Z M442,130 Q492,-20;362,40 Z
+wpt/import/paths-data-02-t-manual.svg	path	M224,103 Q234,-12;304,33 Z
+wpt/import/paths-data-02-t-manual.svg	path	M208,168 Q258,268;308,168 Q358,68;258,118 Q128,88;208,168 Z
+wpt/import/paths-data-02-t-manual.svg	path	M60,100 Q-40,150;60,200 Q160,150;60,100 Z
+wpt/import/paths-data-02-t-manual.svg	path	M240,296 Q265,196;287,296 Q309,396;334,296 Q359,196;381,296 Q403,396;428,296 Q453,196;475,296 Z
+wpt/import/paths-data-02-t-manual.svg	path	M172,193 Q72,243;172,243 Q72,243;172,293 Q272,243;172,243 Q272,243;172,193 Z
+wpt/import/paths-data-03-f-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-03-f-manual.svg	path	M25,70 A(40,40 0 1 0) 25,69 Z
+wpt/import/paths-data-03-f-manual.svg	path	M150,100 A(50,40 0 1 0) 175,30 Z
+wpt/import/paths-data-03-f-manual.svg	path	M350,245 A(40,40 0 1 0) 430,305
+wpt/import/paths-data-03-f-manual.svg	path	M270,30 A(50,50 0 1 0) 345,30 A(50,50 0 1 0) 395,30 A(50,50 0 1 0) 420,30 Z
+wpt/import/paths-data-03-f-manual.svg	path	M30,150 A(40,40 0 0 1) 95,200 Z M60,180 A(20,20 0 0 0) 125,230 Z M100,204 A(20,20 0 0 1) 165,254 Z
+wpt/import/paths-data-03-f-manual.svg	path	M215,190 A(40,200 10 0 0) 265,190 A(40,200 20 0 1) 315,190 A(40,200 30 0 0) 365,190 A(40,200 40 0 1) 415,190 A(40,200 50 0 0) 465,190
+wpt/import/paths-data-04-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-04-t-manual.svg	transform	scale(1.8,1.8)
+wpt/import/paths-data-04-t-manual.svg	path	M62,56 L113.96152,146 L10.03848,146 L62,56 Z M62,71 L100.97114,138.5 L23.02886,138.5 L62,71 Z
+wpt/import/paths-data-04-t-manual.svg	path	M177,56 L228.96152,146 L125.03848,146 L177,56 Z M177,71 L215.97114,138.5 L138.02886,138.5 L177,71 Z
+wpt/import/paths-data-05-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-05-t-manual.svg	transform	scale(1.8,1.8) translate(0,-150)
+wpt/import/paths-data-05-t-manual.svg	path	M62,190 L113.96152000000001,280 L10.038480000000007,280 L62.00000000000001,190 Z M62,205 L100.97113999999999,272.5 L23.058859999999996,272.5 L62.029999999999994,205 Z
+wpt/import/paths-data-05-t-manual.svg	path	M177,190 L228.96152,280 L125.03848,280 L177,190 Z M177,205 L215.97114,272.5 L138.05885999999998,272.5 L177.02999999999997,205 Z
+wpt/import/paths-data-06-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-06-t-manual.svg	transform	scale(1.8,1.8) translate(-200,0)
+wpt/import/paths-data-06-t-manual.svg	path	M240,56 L270,56 L270,86 L300,86 L300,116 L330,116 L330,146 L240,146 L240,56 Z
+wpt/import/paths-data-06-t-manual.svg	path	M350,56 L380,56 L380,86 L410,86 L410,116 L440,116 L440,146 L350,146 L350,56 Z
+wpt/import/paths-data-07-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-07-t-manual.svg	transform	scale(1.8,1.8) translate(-200,-150)
+wpt/import/paths-data-07-t-manual.svg	path	M240,190 L270,190 L270,220 L300,220 L300,250 L330,250 L330,280 L240,280 L240,190 Z
+wpt/import/paths-data-07-t-manual.svg	path	M350,190 L380,190 L380,220 L410,220 L410,250 L440,250 L440,280 L350,280 L350,190 Z
+wpt/import/paths-data-08-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-08-t-manual.svg	transform	scale(1.8,1.8)
+wpt/import/paths-data-08-t-manual.svg	path	M62,56 L113.96152,146 L10.03848,146 L62,56 Z M62,71 L100.97114,138.5 L23.02886,138.5 L62,71 Z
+wpt/import/paths-data-08-t-manual.svg	path	M177,56 L228.96152,146 L125.03848,146 L177,56 Z M177,71 L215.97114,138.5 L138.02886,138.5 L177,71 Z
+wpt/import/paths-data-09-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-09-t-manual.svg	transform	scale(1.8,1.8) translate(0,-150)
+wpt/import/paths-data-09-t-manual.svg	path	M62,190 L113.96152000000001,280 L10.038480000000007,280 L62.00000000000001,190 Z M62,205 L100.97113999999999,272.5 L23.058859999999996,272.5 L62.029999999999994,205 Z
+wpt/import/paths-data-09-t-manual.svg	path	M177,190 L228.96152,280 L125.03848,280 L177,190 Z M177,205 L215.97114,272.5 L138.05885999999998,272.5 L177.02999999999997,205 Z
+wpt/import/paths-data-10-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-10-t-manual.svg	transform	translate(10,10)
+wpt/import/paths-data-10-t-manual.svg	transform	translate(115,0)
+wpt/import/paths-data-10-t-manual.svg	path	M100,0 L100,80 L0,40 L100,0
+wpt/import/paths-data-10-t-manual.svg	transform	translate(10,115)
+wpt/import/paths-data-10-t-manual.svg	transform	translate(115,0)
+wpt/import/paths-data-10-t-manual.svg	path	M100,0 L100,80 L0,40 L100,0
+wpt/import/paths-data-10-t-manual.svg	transform	translate(10,220)
+wpt/import/paths-data-10-t-manual.svg	transform	translate(115,0)
+wpt/import/paths-data-10-t-manual.svg	path	M100,0 L100,80 L0,40 L100,0
+wpt/import/paths-data-10-t-manual.svg	transform	translate(250,10)
+wpt/import/paths-data-10-t-manual.svg	transform	translate(0,0)
+wpt/import/paths-data-10-t-manual.svg	path	M0,0 L100,40 L0,80 Z
+wpt/import/paths-data-10-t-manual.svg	transform	translate(250,115)
+wpt/import/paths-data-10-t-manual.svg	transform	translate(0,0)
+wpt/import/paths-data-10-t-manual.svg	path	M0,0 L100,40 L0,80 Z
+wpt/import/paths-data-10-t-manual.svg	transform	translate(250,220)
+wpt/import/paths-data-10-t-manual.svg	transform	translate(0,0)
+wpt/import/paths-data-10-t-manual.svg	path	M0,0 L100,40 L0,80 Z
+wpt/import/paths-data-12-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-12-t-manual.svg	path	M100,100 C100,20;200,20;200,100 C200,180;300,180;300,100
+wpt/import/paths-data-12-t-manual.svg	path	M100,250 C100,250;200,200;200,250 C200,300;300,300;300,250
+wpt/import/paths-data-13-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-13-t-manual.svg	path	M240,56 L270,56 L300,56 L320,56 L400,56
+wpt/import/paths-data-13-t-manual.svg	path	M240,156 L240,180 L240,200 L240,260 L240,300
+wpt/import/paths-data-14-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-14-t-manual.svg	transform	scale(1.8,1.8)
+wpt/import/paths-data-14-t-manual.svg	path	M62,56 L113.96152000000001,146 L10.038480000000007,146 L62.00000000000001,56 Z M62,71 L100.97113999999999,138.5 L23.058859999999996,138.5 L62.029999999999994,71 Z
+wpt/import/paths-data-14-t-manual.svg	path	M177,56 L228.96152,146 L125.03848,146 L177,56 Z M177,71 L215.97114,138.5 L138.02886,138.5 L177,71 Z
+wpt/import/paths-data-15-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-15-t-manual.svg	transform	scale(1.8,1.8) translate(20,50)
+wpt/import/paths-data-15-t-manual.svg	path	M20,20 Q50,10;80,20 Q110,30;140,20 Q170,10;200,20
+wpt/import/paths-data-15-t-manual.svg	path	M20,50 Q20,50;50,50 Q80,50;80,50
+wpt/import/paths-data-15-t-manual.svg	path	M20,52 L18,56 L22,56 Z
+wpt/import/paths-data-15-t-manual.svg	path	M50,52 L48,56 L52,56 Z
+wpt/import/paths-data-15-t-manual.svg	path	M80,52 L78,56 L82,56 Z
+wpt/import/paths-data-16-t-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-16-t-manual.svg	path	M100,120 L160,220 L40,220 Z
+wpt/import/paths-data-16-t-manual.svg	path	M350,120 L410,220 L290,220 Z
+wpt/import/paths-data-16-t-manual.svg	path	M100,120 L160,220 L40,220 Z
+wpt/import/paths-data-16-t-manual.svg	path	M350,120 L410,220 L290,220 Z
+wpt/import/paths-data-17-f-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-17-f-manual.svg	path	M50,50 L50,150 L150,150 L150,50 Z
+wpt/import/paths-data-17-f-manual.svg	path	M50,50 L50,150 L150,150 L150,50 Z
+wpt/import/paths-data-17-f-manual.svg	path	M250,50 L250,150 L350,150 L350,50 Z
+wpt/import/paths-data-17-f-manual.svg	path	M250,50 L250,150 L350,150 L350,50 Z
+wpt/import/paths-data-18-f-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-18-f-manual.svg	transform	translate(60,-30) scale(8,2)
+wpt/import/paths-data-18-f-manual.svg	path	M20,40 L40,40
+wpt/import/paths-data-18-f-manual.svg	path	M20,40 L40,40
+wpt/import/paths-data-18-f-manual.svg	path	M20,60 L40,60
+wpt/import/paths-data-18-f-manual.svg	path	M20,60 L40,60
+wpt/import/paths-data-18-f-manual.svg	path	M20,80 L40,80
+wpt/import/paths-data-18-f-manual.svg	path	M20,80 L40,80
+wpt/import/paths-data-18-f-manual.svg	path	M20,100 L40,100 !
+wpt/import/paths-data-18-f-manual.svg	path	M20,100 L40,100
+wpt/import/paths-data-18-f-manual.svg	path	M20,120 L40.5,120 L0.6,120
+wpt/import/paths-data-18-f-manual.svg	path	M20,120 L40.5,120 L0.6,120
+wpt/import/paths-data-18-f-manual.svg	path	M20,140 L30,140 L10,140
+wpt/import/paths-data-18-f-manual.svg	path	M20,140 L30,140 L10,140
+wpt/import/paths-data-18-f-manual.svg	path	M20,160 L40,160
+wpt/import/paths-data-18-f-manual.svg	path	M20,160 L40,160 !
+wpt/import/paths-data-19-f-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-19-f-manual.svg	path	M20,20 L40,20 L60,20
+wpt/import/paths-data-19-f-manual.svg	path	M20,20 L40,20 L60,20
+wpt/import/paths-data-19-f-manual.svg	path	M20,40 L40,40 L60,40
+wpt/import/paths-data-19-f-manual.svg	path	M20,40 L40,40 L60,40
+wpt/import/paths-data-19-f-manual.svg	path	M120,20 L120,40 L120,60
+wpt/import/paths-data-19-f-manual.svg	path	M120,20 L120,40 L120,60
+wpt/import/paths-data-19-f-manual.svg	path	M140,20 L140,40 L140,60
+wpt/import/paths-data-19-f-manual.svg	path	M140,20 L140,40 L140,60
+wpt/import/paths-data-19-f-manual.svg	path	M220,20 L240,20 L260,20
+wpt/import/paths-data-19-f-manual.svg	path	M220,20 L240,20 L260,20
+wpt/import/paths-data-19-f-manual.svg	path	M220,40 L240,40 L260,40
+wpt/import/paths-data-19-f-manual.svg	path	M220,40 L240,40 L260,40
+wpt/import/paths-data-19-f-manual.svg	path	M50,150 C50,50;200,50;200,150 C200,50;350,50;350,150
+wpt/import/paths-data-19-f-manual.svg	path	M50,150 C50,50;200,50;200,150 C200,50;350,50;350,150
+wpt/import/paths-data-19-f-manual.svg	path	M50,200 C50,100;200,100;200,200 C200,100;350,100;350,200
+wpt/import/paths-data-19-f-manual.svg	path	M50,200 C50,100;200,100;200,200 C200,100;350,100;350,200
+wpt/import/paths-data-19-f-manual.svg	path	M50,250 C50,250;125,200;200,250 C275,300;275,200;350,250
+wpt/import/paths-data-19-f-manual.svg	path	M50,250 C50,250;125,200;200,250 C275,300;275,200;350,250
+wpt/import/paths-data-19-f-manual.svg	path	M50,275 C50,275;125,225;200,275 C275,325;275,225;350,275
+wpt/import/paths-data-19-f-manual.svg	path	M50,275 C50,275;125,225;200,275 C275,325;275,225;350,275
+wpt/import/paths-data-19-f-manual.svg	path	M50,300 Q125,275;200,300 Q275,325;350,300
+wpt/import/paths-data-19-f-manual.svg	path	M50,300 Q125,275;200,300 Q275,325;350,300
+wpt/import/paths-data-19-f-manual.svg	path	M50,325 Q125,300;200,325 Q275,350;350,325
+wpt/import/paths-data-19-f-manual.svg	path	M50,325 Q125,300;200,325 Q275,350;350,325
+wpt/import/paths-data-19-f-manual.svg	path	M425,25 Q425,25;425,75 Q425,125;425,125
+wpt/import/paths-data-19-f-manual.svg	path	M425,25 Q425,25;425,75 Q425,125;425,125
+wpt/import/paths-data-19-f-manual.svg	path	M450,25 Q450,25;450,75 Q450,125;450,125
+wpt/import/paths-data-19-f-manual.svg	path	M450,25 Q450,25;450,75 Q450,125;450,125
+wpt/import/paths-data-19-f-manual.svg	path	M400,200 A(25,25 0 0 0) 425,150 A(25,25 0 0 0) 400,200
+wpt/import/paths-data-19-f-manual.svg	path	M400,200 A(25,25 0 0 0) 425,150 A(25,25 0 0 0) 400,200
+wpt/import/paths-data-19-f-manual.svg	path	M400,300 A(25,25 0 0 0) 425,250 A(25,25 0 0 0) 400,300
+wpt/import/paths-data-19-f-manual.svg	path	M400,300 A(25,25 0 0 0) 425,250 A(25,25 0 0 0) 400,300
+wpt/import/paths-data-20-f-manual.svg	viewBox	0 0 480 360
+wpt/import/paths-data-20-f-manual.svg	path	M120,120 L145,120 A(25,25 0 1 0) 120,145 Z
+wpt/import/paths-data-20-f-manual.svg	path	M120,120 L145,120 A(25,25 0 1 0) 120,145 Z
+wpt/import/paths-data-20-f-manual.svg	path	M200,120 L175,120 A(25,25 0 1 1) 200,145 Z
+wpt/import/paths-data-20-f-manual.svg	path	M200,120 L175,120 A(25,25 0 1 1) 200,145 Z
+wpt/import/paths-data-20-f-manual.svg	path	M280,120 L305,120 A(25,25 0 1 0) 280,145 Z
+wpt/import/paths-data-20-f-manual.svg	path	M280,120 L305,120 !
+wpt/import/paths-data-20-f-manual.svg	path	M360,120 L335,120 A(25,25 0 1 1) 360,145 Z
+wpt/import/paths-data-20-f-manual.svg	path	M360,120 L335,120 !
+wpt/import/paths-data-20-f-manual.svg	path	M120,200 L145,200 A(25,25 0 1 1) 120,175 Z
+wpt/import/paths-data-20-f-manual.svg	path	M120,200 L145,200 A(25,25 0 1 1) 120,175 Z
+wpt/import/paths-data-20-f-manual.svg	path	M200,200 L175,200 A(25,25 0 1 0) 200,175 Z
+wpt/import/paths-data-20-f-manual.svg	path	M200,200 L175,200 !
+wpt/import/paths-data-20-f-manual.svg	path	M280,200 L305,200 A(25,25 0 1 1) 280,175 Z
+wpt/import/paths-data-20-f-manual.svg	path	M280,200 L305,200 !
+wpt/import/paths-data-20-f-manual.svg	path	M360,200 L335,200 A(25,25 0 1 0) 360,175 Z
+wpt/import/paths-data-20-f-manual.svg	path	M360,200 L335,200 !
+wpt/import/shapes-polygon-01-t-manual.svg	viewBox	0 0 480 360
+wpt/import/shapes-polygon-01-t-manual.svg	points	59,45 95,63 108,105 82,139 39,140 11,107 19,65
+wpt/import/shapes-polygon-01-t-manual.svg	points	179,45 218,63 228,105 202,139 159,140 131,107 139,65 179,45
+wpt/import/shapes-polygon-01-t-manual.svg	points	350,45 375,80 410,95 375,110 350,145 325,120 290,95 325,70 350,45
+wpt/import/shapes-polygon-01-t-manual.svg	points	59,185 98,203 108,245 82,279 39,280 11,247 19,205 59,185
+wpt/import/shapes-polygon-01-t-manual.svg	points	179,185 218,203 228,245 202,279 159,280 131,247 139,205
+wpt/import/shapes-polygon-01-t-manual.svg	points	270,225 300,245 320,225 340,245 280,280 390,280 420,240 280,185
+wpt/import/shapes-polygon-02-t-manual.svg	viewBox	0 0 480 360
+wpt/import/shapes-polygon-02-t-manual.svg	points	59,45 95,63 108,105 82,139 39,140 11,107 19,65
+wpt/import/shapes-polygon-02-t-manual.svg	points	179,45 218,63 228,105 202,139 159,140 131,107 139,65 179,45
+wpt/import/shapes-polygon-02-t-manual.svg	points	350,45 375,80 410,95 375,110 350,145 325,120 290,95 325,70 350,45
+wpt/import/shapes-polygon-02-t-manual.svg	points	59,185 98,203 108,245 82,279 39,280 11,247 19,205 59,185
+wpt/import/shapes-polygon-02-t-manual.svg	points	179,185 218,203 228,245 202,279 159,280 131,247 139,205
+wpt/import/shapes-polygon-02-t-manual.svg	points	270,225 300,245 320,225 340,245 280,280 390,280 420,240 280,185
+wpt/import/shapes-polygon-02-t-manual.svg	path	M59,45 L95,63 L108,105 L82,139 L39,140 L11,107 L19,65 Z
+wpt/import/shapes-polygon-02-t-manual.svg	path	M179,45 L218,63 L228,105 L202,139 L159,140 L131,107 L139,65 L179,45 Z
+wpt/import/shapes-polygon-02-t-manual.svg	path	M350,45 L375,80 L410,95 L375,110 L350,145 L325,120 L290,95 L325,70 L350,45 Z
+wpt/import/shapes-polygon-02-t-manual.svg	path	M59,185 L98,203 L108,245 L82,279 L39,280 L11,247 L19,205 L59,185 Z
+wpt/import/shapes-polygon-02-t-manual.svg	path	M179,185 L218,203 L228,245 L202,279 L159,280 L131,247 L139,205 Z
+wpt/import/shapes-polygon-02-t-manual.svg	path	M270,225 L300,245 L320,225 L340,245 L280,280 L390,280 L420,240 L280,185 Z
+wpt/import/shapes-polygon-03-t-manual.svg	viewBox	0 0 480 360
+wpt/import/shapes-polygon-03-t-manual.svg	points	80,200 80,300 150,250 80,200 !odd
+wpt/import/shapes-polygon-03-t-manual.svg	points	80,200 80,300 150,250 80,200
+wpt/import/shapes-polygon-03-t-manual.svg	points	180,200 180,300 250,250 180,200
+wpt/import/shapes-polygon-03-t-manual.svg	points	180,200 180,300 250,250 180,200 !odd
+wpt/import/shapes-polygon-03-t-manual.svg	points	80,60 80,160 150,110 !odd
+wpt/import/shapes-polygon-03-t-manual.svg	points	80,60 80,160 150,110
+wpt/import/shapes-polygon-03-t-manual.svg	points	180,60 180,160 250,110
+wpt/import/shapes-polygon-03-t-manual.svg	points	180,60 180,160 250,110 !odd
+wpt/import/shapes-polyline-01-t-manual.svg	viewBox	0 0 480 360
+wpt/import/shapes-polyline-01-t-manual.svg	points	10,50 35,150 60,50 85,150 110,50 135,150
+wpt/import/shapes-polyline-01-t-manual.svg	points	220,50 267,84 249,140 190,140 172,84 220,50
+wpt/import/shapes-polyline-01-t-manual.svg	points	310,50 335,150 360,50 385,150 410,50 435,150
+wpt/import/shapes-polyline-01-t-manual.svg	points	59,185 98,203 108,245 82,279 39,280 11,247 19,205
+wpt/import/shapes-polyline-01-t-manual.svg	points	189,185 228,203 238,245 212,279 169,280 141,247 149,205
+wpt/import/shapes-polyline-01-t-manual.svg	points	270,225 300,245 320,225 340,245 280,280 390,280 420,240 280,185
+wpt/import/shapes-polyline-02-t-manual.svg	viewBox	0 0 480 360
+wpt/import/shapes-polyline-02-t-manual.svg	points	10,50 35,150 60,50 85,150 110,50 135,150
+wpt/import/shapes-polyline-02-t-manual.svg	points	220,50 267,84 249,140 190,140 172,84 220,50
+wpt/import/shapes-polyline-02-t-manual.svg	points	310,50 335,150 360,50 385,150 410,50 435,150
+wpt/import/shapes-polyline-02-t-manual.svg	points	59,185 98,203 108,245 82,279 39,280 11,247 19,205
+wpt/import/shapes-polyline-02-t-manual.svg	points	189,185 228,203 238,245 212,279 169,280 141,247 149,205
+wpt/import/shapes-polyline-02-t-manual.svg	points	270,225 300,245 320,225 340,245 280,280 390,280 420,240 280,185
+wpt/import/shapes-polyline-02-t-manual.svg	path	M10,50 L35,150 L60,50 L85,150 L110,50 L135,150
+wpt/import/shapes-polyline-02-t-manual.svg	path	M220,50 L267,84 L249,140 L190,140 L172,84 L220,50
+wpt/import/shapes-polyline-02-t-manual.svg	path	M310,50 L335,150 L360,50 L385,150 L410,50 L435,150
+wpt/import/shapes-polyline-02-t-manual.svg	path	M59,185 L98,203 L108,245 L82,279 L39,280 L11,247 L19,205
+wpt/import/shapes-polyline-02-t-manual.svg	path	M189,185 L228,203 L238,245 L212,279 L169,280 L141,247 L149,205
+wpt/import/shapes-polyline-02-t-manual.svg	path	M270,225 L300,245 L320,225 L340,245 L280,280 L390,280 L420,240 L280,185
+wpt/path/error-handling/bounding.svg	transform	translate(90,10)
+wpt/path/error-handling/bounding.svg	transform	translate(80,20)
+wpt/path/error-handling/bounding.svg	path	!
+wpt/path/error-handling/bounding.svg	transform	translate(70,30)
+wpt/path/error-handling/bounding.svg	path	!
+wpt/path/error-handling/bounding.svg	transform	translate(60,40)
+wpt/path/error-handling/bounding.svg	path	M0,0 L3,-4 Z !
+wpt/path/error-handling/bounding.svg	transform	translate(50,50)
+wpt/path/error-handling/bounding.svg	path	
+wpt/path/error-handling/bounding.svg	transform	translate(40,60)
+wpt/path/error-handling/bounding.svg	path	M0,0 L-9,11 !
+wpt/path/error-handling/bounding.svg	transform	translate(20,80)
+wpt/path/error-handling/bounding.svg	transform	translate(10,90)
+wpt/path/error-handling/path-data-error-geometry.html	path	M10,10 L70,10 L40,50 !
+wpt/path/error-handling/path-data-error-geometry.html	path	M10,10 L70,10 L40,50
+wpt/path/error-handling/path-data-error-geometry.html	path	M10,10 L20,20 !
+wpt/path/error-handling/path-data-error-geometry.html	path	M10,10 L20,20
+wpt/path/error-handling/path-data-error-geometry.html	path	!
+wpt/path/error-handling/path-data-error-geometry.html	path	!
+wpt/path/error-handling/path-data-error-geometry.html	path	!
+wpt/path/error-handling/path-data-error-geometry.html	path	!
+wpt/path/error-handling/render-until-error.svg	transform	translate(90,10)
+wpt/path/error-handling/render-until-error.svg	transform	translate(80,20)
+wpt/path/error-handling/render-until-error.svg	path	!
+wpt/path/error-handling/render-until-error.svg	transform	translate(70,30)
+wpt/path/error-handling/render-until-error.svg	path	!
+wpt/path/error-handling/render-until-error.svg	transform	translate(60,40)
+wpt/path/error-handling/render-until-error.svg	path	M0,0 L3,-4 Z !
+wpt/path/error-handling/render-until-error.svg	transform	translate(50,50)
+wpt/path/error-handling/render-until-error.svg	path	
+wpt/path/error-handling/render-until-error.svg	transform	translate(40,60)
+wpt/path/error-handling/render-until-error.svg	path	M0,0 L-9,11 !
+wpt/path/error-handling/render-until-error.svg	transform	translate(20,80)
+wpt/path/error-handling/render-until-error.svg	transform	translate(10,90)
+wpt/path/interfaces/getPathData-malformed-d.html	path	M10,20 !
+wpt/path/interfaces/getPathData-malformed-d.html	path	!
+wpt/path/interfaces/getPathData-normalize.html	path	M0,0 L100,0 L100,100 L0,100 Z
+wpt/path/interfaces/getPathData-normalize.html	path	M0,0 C30,90;25,10;50,10 C75,10;70,90;90,90
+wpt/path/interfaces/getPathData-normalize.html	path	M0,0 Q30,30;30,60 Q30,90;60,60 Q90,30;90,60 Q90,90;120,60 Q150,30;150,60 Q150,90;180,60
+wpt/path/interfaces/getPathData-normalize.html	path	M10,20 L40,20
+wpt/path/interfaces/getPathData-normalize.html	path	M6,10 A(10,10 10 0 0) 15,10
+wpt/path/interfaces/getPathData-normalize.html	path	M0,0 A(10,10 0 1 0) 20,0
+wpt/path/interfaces/getPathData-segments.html	path	M0,0 L100,0 L100,100 L0,100 Z
+wpt/path/interfaces/getPathData-segments.html	path	M0,0 A(10,10 0 0 1) 20,20
+wpt/path/interfaces/getPathData-segments.html	path	M413,140 C413,140;438,40;302,44
+wpt/path/interfaces/getPathData-segments.html	path	M10,20 L40,20 Q50,20;60,30 Q70,40;80,20 C80,20;90,25;100,20
+wpt/path/interfaces/getPathData-segments.html	path	M0,0 L10,10 Q20,0;30,10 Q40,20;40,20 C40,20;50,10;60,0
+wpt/path/interfaces/getPathData-segments.html	path	M0,0 L10,0 L10,10 C20,10;30,10;40,0 A(5,5 0 0 1) 50,10
+wpt/path/interfaces/getPathData-segments.html	path	M0,0 L100,100 L10,10 L20,20
+wpt/path/interfaces/getPathData-segments.html	path	M0,0 L10,10
+wpt/path/parsing/arc-commands.html	path	M100,100 A(50,50 0 0 1) 200,100
+wpt/path/parsing/arc-commands.html	path	M100,150 A(50,50 0 0 1) 200,150
+wpt/path/parsing/arc-commands.html	path	M100,200 A(50,50 0 1 1) 200,200
+wpt/path/parsing/arc-commands.html	path	M100,250 A(50,50 0 0 0) 200,250
+wpt/path/parsing/arc-commands.html	path	M100,250 A(50,50 0 0 1) 200,250
+wpt/path/parsing/arc-commands.html	path	M100,300 A(50,25 45 0 1) 200,300
+wpt/path/parsing/arc-commands.html	path	M50,350 A(25,25 0 0 1) 100,350 A(25,25 0 0 1) 150,350
+wpt/path/parsing/arc-commands.html	path	M200,100 A(50,50 0 0 1) 300,100
+wpt/path/parsing/arc-commands.html	path	M200,150 A(50,50 0 0 1) 300,150
+wpt/path/parsing/arc-commands.html	path	M200,200 A(75,25 0 0 1) 300,200
+wpt/path/parsing/arc-commands.html	path	M200,250 A(0,0 0 0 1) 300,250
+wpt/path/parsing/arc-commands.html	path	M200,300 A(-50,50 0 0 1) 300,300
+wpt/path/parsing/arc-commands.html	path	M200,300 A(50,50 0 0 1) 300,300
+wpt/path/parsing/curveto-commands.html	path	M50,50 C100,25;150,75;200,50
+wpt/path/parsing/curveto-commands.html	path	M50,50 C100,25;150,75;200,50
+wpt/path/parsing/curveto-commands.html	path	M50,150 C75,100;100,100;125,150 C150,200;175,200;200,150
+wpt/path/parsing/curveto-commands.html	path	M0,50 C25,0;50,0;75,50 C100,100;125,100;150,50
+wpt/path/parsing/curveto-commands.html	path	M0,50 C25,0;50,0;75,50 C100,100;125,100;150,50
+wpt/path/parsing/curveto-commands.html	path	M50,50 C75,25;100,75;125,50 C150,25;175,25;200,50
+wpt/path/parsing/curveto-commands.html	path	M50,50 C50,50;100,25;150,50
+wpt/path/parsing/curveto-commands.html	path	M0,50 C25,0;50,0;75,50 C100,100;125,100;150,50 C175,0;175,0;200,50
+wpt/path/parsing/curveto-commands.html	path	M50,50 C75,25;100,75;125,50
+wpt/path/parsing/curveto-commands.html	path	M50,50 C75,25;100,75;125,50
+wpt/path/parsing/error-handling.html	path	M10,10 L50,50 !
+wpt/path/parsing/error-handling.html	path	M10,10 L50,50
+wpt/path/parsing/error-handling.html	path	M10,60 L50,60 !
+wpt/path/parsing/error-handling.html	path	M10,60 L50,60
+wpt/path/parsing/error-handling.html	path	M10,110 L50,110 L60,110 !
+wpt/path/parsing/error-handling.html	path	M10,110 L50,110 L60,110
+wpt/path/parsing/error-handling.html	path	M10,160 L50,160 !
+wpt/path/parsing/error-handling.html	path	M10,160 L50,160
+wpt/path/parsing/error-handling.html	path	M10,210 L50,210 !
+wpt/path/parsing/error-handling.html	path	M10,210 L50,210
+wpt/path/parsing/error-handling.html	path	!
+wpt/path/parsing/error-handling.html	path	
+wpt/path/parsing/error-handling.html	path	!
+wpt/path/parsing/error-handling.html	path	!
+wpt/path/parsing/error-handling.html	path	M10,310 L50,310 !
+wpt/path/parsing/error-handling.html	path	M10,310 L50,310
+wpt/path/parsing/error-handling.html	path	M0,0 L50,50 C60,40;70,60;80,50 !
+wpt/path/parsing/error-handling.html	path	M0,0 L50,50 C60,40;70,60;80,50
+wpt/path/parsing/error-handling.html	path	M10,360 L50,360 !
+wpt/path/parsing/error-handling.html	path	M10,360 L50,360
+wpt/path/parsing/error-handling.html	path	M100,10 !
+wpt/path/parsing/error-handling.html	path	M100,10
+wpt/path/parsing/lineto-commands.html	path	M50,50 L150,150
+wpt/path/parsing/lineto-commands.html	path	M50,50 L150,150
+wpt/path/parsing/lineto-commands.html	path	M50,200 L150,200
+wpt/path/parsing/lineto-commands.html	path	M200,50 L200,150
+wpt/path/parsing/lineto-commands.html	path	M0,0 L10,0 L20,0 L30,0
+wpt/path/parsing/lineto-commands.html	path	M0,50 L10,50 L20,50 L30,50
+wpt/path/parsing/lineto-commands.html	path	M50,0 L50,10 L50,20 L50,30
+wpt/path/parsing/lineto-commands.html	path	M50,50 L150,50
+wpt/path/parsing/lineto-commands.html	path	M50,50 L50,150
+wpt/path/parsing/lineto-commands.html	path	M100,100 L50,100 L50,50
+wpt/path/parsing/lineto-commands.html	path	M50,50 L100,50 L100,100 L50,100 Z
+wpt/path/parsing/lineto-commands.html	path	M0,0 L50,0 L100,0 L150,0
+wpt/path/parsing/lineto-commands.html	path	M0,0 L100,0 L100,100 Z
+wpt/path/parsing/lineto-commands.html	path	M0,0 L100,0 L100,100 Z
+wpt/path/parsing/moveto-absolute.html	path	M100,100
+wpt/path/parsing/moveto-absolute.html	path	M50,50 L150,50 L150,150 L50,150 Z
+wpt/path/parsing/moveto-absolute.html	path	M10,10 L20,20 L30,30
+wpt/path/parsing/moveto-absolute.html	path	M100,100
+wpt/path/parsing/moveto-absolute.html	path	M10,10 L20,20 M30,30 L40,40
+wpt/path/parsing/moveto-absolute.html	path	M100,200
+wpt/path/parsing/moveto-absolute.html	path	M100,200
+wpt/path/parsing/moveto-relative.html	path	M100,100 L150,150
+wpt/path/parsing/moveto-relative.html	path	M100,100 L150,150
+wpt/path/parsing/moveto-relative.html	path	M50,50 L100,50 M100,100 L150,150
+wpt/path/parsing/moveto-relative.html	path	M0,0 L50,0 M60,10 L100,50
+wpt/path/parsing/moveto-relative.html	path	M10,10 L30,30 L60,60
+wpt/path/parsing/moveto-relative.html	path	M100,100 M50,50 L100,100
+wpt/path/parsing/moveto-relative.html	path	M50,50 M50,50 L100,100
+wpt/path/parsing/moveto-relative.html	path	M0,0 L10,10 M15,15 M20,20 L30,30
+wpt/path/parsing/number-edge-case-consecutive.html	path	M100,-200 L200,-100
+wpt/path/parsing/number-edge-case-consecutive.html	path	M100,-200 L200,-100
+wpt/path/parsing/number-edge-case-consecutive.html	path	M50,100 L150,200
+wpt/path/parsing/number-edge-case-consecutive.html	path	M10,-20 L30,-40
+wpt/path/parsing/number-edge-case-decimal.html	path	M0.6,0.5 L10.5,0.6
+wpt/path/parsing/number-edge-case-decimal.html	path	M0.6,0.5 L10.5,0.6
+wpt/path/parsing/number-edge-case-decimal.html	path	M0.5,0.6 L0.7,0.8
+wpt/path/parsing/number-edge-case-decimal.html	path	M1.2,0.3 L0.4,0.5
+wpt/path/parsing/number-edge-case-decimal.html	path	M0.5,10 L20,0.3
+wpt/path/parsing/number-error-trailing-decimal.html	path	M10,10 L50,50 !
+wpt/path/parsing/number-error-trailing-decimal.html	path	M10,10 L50,50
+wpt/path/parsing/number-error-trailing-decimal.html	path	M0,0 L10,10 !
+wpt/path/parsing/number-error-trailing-decimal.html	path	M0,0 !
+wpt/path/parsing/number-error-trailing-decimal.html	path	M0,0
+wpt/path/parsing/number-error-trailing-decimal.html	path	M100,100 L150,100 L150,150 L100,150 Z !
+wpt/path/parsing/number-error-trailing-decimal.html	path	M100,100 L150,100 L150,150 L100,150 Z
+wpt/path/parsing/number-exponent.html	path	M100,100 L200,150
+wpt/path/parsing/number-exponent.html	path	M100,100 L200,150
+wpt/path/parsing/number-exponent.html	path	M100,20
+wpt/path/parsing/number-exponent.html	path	M0.1,0.05
+wpt/path/parsing/number-exponent.html	path	M100,100
+wpt/path/parsing/number-exponent.html	path	M100,100
+wpt/path/parsing/number-exponent.html	path	M150,25
+wpt/path/parsing/number-exponent.html	path	M5,10
+wpt/path/parsing/number-exponent.html	path	M100,-100
+wpt/path/parsing/quadratic-bezier-commands.html	path	M50,50 Q100,25;150,50
+wpt/path/parsing/quadratic-bezier-commands.html	path	M50,50 Q100,25;150,50
+wpt/path/parsing/quadratic-bezier-commands.html	path	M50,150 Q75,125;100,150 Q125,175;150,150
+wpt/path/parsing/quadratic-bezier-commands.html	path	M0,50 Q25,25;50,50 Q75,75;100,50
+wpt/path/parsing/quadratic-bezier-commands.html	path	M0,100 Q25,75;50,100 Q75,125;100,100
+wpt/path/parsing/quadratic-bezier-commands.html	path	M50,50 Q75,25;100,50 Q125,75;150,50
+wpt/path/parsing/quadratic-bezier-commands.html	path	M50,200 Q50,200;100,200
+wpt/path/parsing/quadratic-bezier-commands.html	path	M0,150 Q25,125;50,150 Q75,175;100,150 Q125,125;150,150
+wpt/path/parsing/quadratic-bezier-commands.html	path	M0,200 Q12.5,187.5;25,200 Q37.5,212.5;50,200 Q62.5,187.5;75,200
+wpt/path/parsing/quadratic-bezier-commands.html	path	M50,250 Q75,225;100,250
+wpt/path/parsing/quadratic-bezier-commands.html	path	M50,300 Q75,275;100,300
+wpt/path/parsing/quadratic-bezier-commands.html	path	M0,250 C12.5,237.5;25,237.5;37.5,250 Q37.5,250;75,250
+wpt/path/parsing/quadratic-bezier-commands.html	path	M0,300 Q12.5,287.5;25,300 Q37.5,312.5;50,300 Q62.5,287.5;75,300
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/path/parsing/whitespace-basic.html	path	M100,100 L200,200
+wpt/types/scripted/SVGPointList-error-handling.html	points	10,10 70,10 40,50 !odd
+wpt/types/scripted/SVGPointList-error-handling.html	points	10,10 70,10 40,50
+wpt/types/scripted/SVGPointList-error-handling.html	points	!
+wpt/types/scripted/SVGPointList-error-handling.html	points	!
+wpt/types/scripted/SVGPointList-error-handling.html	points	!
+wpt/types/scripted/SVGPointList-error-handling.html	points	
+wpt/types/scripted/SVGPointList-error-handling.html	points	

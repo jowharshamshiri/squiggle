@@ -1,0 +1,211 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Transform lists and the matrix that they make (CSS Transforms 1, "Syntax of the SVG transform attribute").
+
+use crate::error::{SvgError, SvgErrorKind};
+use crate::real::{Point, held, real, sin_cos, tangent};
+use crate::scan;
+
+/// An affine map: `x' = a·x + c·y + e` and `y' = b·x + d·y + f`. Its six numbers are finite.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Matrix {
+    parts: [f64; 6],
+}
+
+/// `a·x + c·y + e`, where each product stops at the largest number, so that no infinity meets another.
+fn row(a: f64, x: f64, c: f64, y: f64, e: f64) -> f64 {
+    let (first, second) = (held(real(a) * real(x)), held(real(c) * real(y)));
+    held(real(first) + real(second) + real(e))
+}
+
+impl Matrix {
+    /// An infinite number becomes the largest `f64` of its sign, and a NaN becomes 0.
+    pub fn new(a: f64, b: f64, c: f64, d: f64, e: f64, f: f64) -> Matrix {
+        Matrix { parts: [held(real(a)), held(real(b)), held(real(c)), held(real(d)), held(real(e)), held(real(f))] }
+    }
+
+    pub fn identity() -> Matrix {
+        Matrix { parts: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0] }
+    }
+
+    pub fn translate(x: f64, y: f64) -> Matrix {
+        Matrix::new(1.0, 0.0, 0.0, 1.0, x, y)
+    }
+
+    pub fn scale(x: f64, y: f64) -> Matrix {
+        Matrix::new(x, 0.0, 0.0, y, 0.0, 0.0)
+    }
+
+    /// A turn about the origin, from the x axis towards the y axis. It is exact at each multiple of 90 degrees.
+    pub fn rotate(degrees: f64) -> Matrix {
+        let (s, c) = sin_cos(held(real(degrees)));
+        Matrix::new(c, s, held(-real(s)), c, 0.0, 0.0)
+    }
+
+    /// The one matrix of a `transform` attribute, which may be empty. The last function of the list is the first that a point goes through.
+    pub fn parse(text: &str) -> Result<Matrix, SvgError> {
+        let mut out = Matrix::identity();
+        for transform in Transforms::new(text) {
+            out = transform?.matrix().then(&out);
+        }
+        Ok(out)
+    }
+
+    /// The map that does this one first and then `next`. Products and sums stop at the largest `f64`.
+    pub fn then(&self, next: &Matrix) -> Matrix {
+        let [a, b, c, d, e, f] = self.parts;
+        let [na, nb, nc, nd, ne, nf] = next.parts;
+        Matrix {
+            parts: [
+                row(na, a, nc, b, 0.0),
+                row(nb, a, nd, b, 0.0),
+                row(na, c, nc, d, 0.0),
+                row(nb, c, nd, d, 0.0),
+                row(na, e, nc, f, ne),
+                row(nb, e, nd, f, nf),
+            ],
+        }
+    }
+
+    pub fn apply(&self, point: Point) -> Point {
+        let [a, b, c, d, e, f] = self.parts;
+        Point::new(row(a, point.x(), c, point.y(), e), row(b, point.x(), d, point.y(), f))
+    }
+
+    /// `[a, b, c, d, e, f]`.
+    pub fn parts(&self) -> [f64; 6] {
+        self.parts
+    }
+}
+
+/// One function of a transform list, with the numbers that may be left out filled in.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Transform {
+    Matrix(Matrix),
+    Translate(f64, f64),
+    Scale(f64, f64),
+    /// Degrees, and the point that stays where it is.
+    Rotate(f64, Point),
+    /// Degrees.
+    SkewX(f64),
+    SkewY(f64),
+}
+
+impl Transform {
+    pub fn matrix(self) -> Matrix {
+        match self {
+            Transform::Matrix(matrix) => matrix,
+            Transform::Translate(x, y) => Matrix::translate(x, y),
+            Transform::Scale(x, y) => Matrix::scale(x, y),
+            Transform::Rotate(degrees, center) => {
+                let [a, b, c, d, _, _] = Matrix::rotate(degrees).parts;
+                let (x, y) = (center.x(), center.y());
+                let (back_x, back_y) = (held(-real(x)), held(-real(y)));
+                Matrix::new(a, b, c, d, row(a, back_x, c, back_y, x), row(b, back_x, d, back_y, y))
+            }
+            Transform::SkewX(degrees) => Matrix::new(1.0, 0.0, tangent(degrees), 1.0, 0.0, 0.0),
+            Transform::SkewY(degrees) => Matrix::new(1.0, tangent(degrees), 0.0, 1.0, 0.0, 0.0),
+        }
+    }
+}
+
+/// The functions of a `transform` attribute as they are written. A mistake is the last thing that it gives; SVG then takes none of them, as
+/// `Matrix::parse` does.
+#[derive(Clone, Copy)]
+pub struct Transforms<'t> {
+    text: &'t str,
+    at: usize,
+    end: usize,
+}
+
+impl<'t> Transforms<'t> {
+    pub fn new(text: &'t str) -> Transforms<'t>
+        ensures ends { specs.span result.at result.end < specs.endless }
+    {
+        Transforms { text, at: 0, end: text.len() }
+    }
+
+    fn read(self) -> Result<Option<(Transform, usize)>, SvgError> {
+        let b = self.text.as_bytes();
+        let Some(start) = scan::next_start(b, self.at, self.at == 0)? else { return Ok(None) };
+        let name_end = scan::letters(b, start);
+        let name = self.text.get(start..name_end).unwrap_or("");
+        let is_known = name == "matrix" || name == "translate" || name == "scale" || name == "rotate" || name == "skewX" || name == "skewY";
+        if !is_known {
+            return Err(SvgError::new(SvgErrorKind::UnknownFunction, start));
+        }
+        let open = scan::space(b, name_end);
+        if !scan::has(b, open, b'(') {
+            return Err(SvgError::new(SvgErrorKind::MissingBracket, open));
+        }
+        let mut n: [f64; 6] = [0.0; 6];
+        let mut count: usize = 0;
+        let mut at = scan::space(b, open.saturating_add(1));
+        for slot in n.iter_mut() {
+            let (value, after) = scan::number(self.text, at)?;
+            *slot = value;
+            count = count.saturating_add(1);
+            let next = scan::space(b, after);
+            // A comma has a number behind it, and a number too many is no bracket.
+            if scan::has(b, next, b',') {
+                at = scan::space(b, next.saturating_add(1));
+                if scan::has(b, at, b')') {
+                    return Err(SvgError::new(SvgErrorKind::StrayComma, next));
+                }
+            } else {
+                at = next;
+                if !(at < b.len() && scan::begins_number(b[at])) {
+                    break;
+                }
+            }
+        }
+        if !scan::has(b, at, b')') {
+            let has_more = at < b.len() && scan::begins_number(b[at]);
+            return Err(SvgError::new(if has_more { SvgErrorKind::WrongCount } else { SvgErrorKind::MissingBracket }, if has_more { start } else { at }));
+        }
+        let transform = if name == "matrix" && count == 6 {
+            Transform::Matrix(Matrix { parts: n })
+        } else if name == "translate" && (count == 1 || count == 2) {
+            Transform::Translate(n[0], n[1])
+        } else if name == "scale" && (count == 1 || count == 2) {
+            Transform::Scale(n[0], if count == 1 { n[0] } else { n[1] })
+        } else if name == "rotate" && (count == 1 || count == 3) {
+            Transform::Rotate(n[0], Point::new(n[1], n[2]))
+        } else if name == "skewX" && count == 1 {
+            Transform::SkewX(n[0])
+        } else if name == "skewY" && count == 1 {
+            Transform::SkewY(n[0])
+        } else {
+            return Err(SvgError::new(SvgErrorKind::WrongCount, start));
+        };
+        Ok(Some((transform, at.saturating_add(1))))
+    }
+}
+
+impl<'t> Iterator for Transforms<'t> {
+    type Item = Result<Transform, SvgError>;
+
+    ghost next_gives = { specs.Lifted specs.Gives_transform };
+    ghost remaining = { specs.transforms_left };
+
+    fn next(&mut self) -> Option<Result<Transform, SvgError>> {
+        if self.at >= self.end {
+            return None;
+        }
+        match self.read() {
+            Ok(Some((transform, after))) => {
+                self.at = if after > self.at { after } else { self.end };
+                Some(Ok(transform))
+            }
+            Ok(None) => {
+                self.at = self.end;
+                None
+            }
+            Err(error) => {
+                self.at = self.end;
+                Some(Err(error))
+            }
+        }
+    }
+}

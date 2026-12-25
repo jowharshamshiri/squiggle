@@ -1,0 +1,122 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Numbers and points in a row.
+
+use crate::error::{SvgError, SvgErrorKind};
+use crate::real::Point;
+use crate::scan;
+
+/// The one number that an attribute holds, with white space around it or none.
+pub fn number(text: &str) -> Result<f64, SvgError> {
+    let b = text.as_bytes();
+    let (value, after) = scan::number(text, scan::space(b, 0))?;
+    scan::finish(b, after)?;
+    Ok(value)
+}
+
+/// The numbers of a list, such as `stdDeviation` or `tableValues`, parted by white space, a comma, or nothing where a sign or point does it. A
+/// mistake is the last thing that it gives.
+#[derive(Clone, Copy)]
+pub struct Numbers<'t> {
+    text: &'t str,
+    at: usize,
+    end: usize,
+}
+
+impl<'t> Numbers<'t> {
+    pub fn new(text: &'t str) -> Numbers<'t>
+        ensures ends { specs.span result.at result.end < specs.endless }
+    {
+        Numbers { text, at: 0, end: text.len() }
+    }
+
+    fn read(self) -> Result<Option<(f64, usize)>, SvgError> {
+        match scan::next_start(self.text.as_bytes(), self.at, self.at == 0)? {
+            Some(start) => Ok(Some(scan::number(self.text, start)?)),
+            None => Ok(None),
+        }
+    }
+}
+
+impl<'t> Iterator for Numbers<'t> {
+    type Item = Result<f64, SvgError>;
+
+    ghost next_gives = { specs.Lifted specs.Gives_number };
+    ghost remaining = { specs.numbers_left };
+
+    fn next(&mut self) -> Option<Result<f64, SvgError>> {
+        if self.at >= self.end {
+            return None;
+        }
+        match self.read() {
+            Ok(Some((value, after))) => {
+                self.at = if after > self.at { after } else { self.end };
+                Some(Ok(value))
+            }
+            Ok(None) => {
+                self.at = self.end;
+                None
+            }
+            Err(error) => {
+                self.at = self.end;
+                Some(Err(error))
+            }
+        }
+    }
+}
+
+/// The points of a `points` attribute. A mistake is the last thing that it gives. After `SvgErrorKind::OddNumber` SVG draws the points before it;
+/// what it does after another mistake is not settled (https://github.com/w3c/svgwg/issues/764), and browsers draw nothing.
+#[derive(Clone, Copy)]
+pub struct Points<'t> {
+    text: &'t str,
+    at: usize,
+    end: usize,
+}
+
+impl<'t> Points<'t> {
+    pub fn new(text: &'t str) -> Points<'t>
+        ensures ends { specs.span result.at result.end < specs.endless }
+    {
+        Points { text, at: 0, end: text.len() }
+    }
+
+    fn read(self) -> Result<Option<(Point, usize)>, SvgError> {
+        let b = self.text.as_bytes();
+        let Some(start) = scan::next_start(b, self.at, self.at == 0)? else { return Ok(None) };
+        let (x, after) = scan::number(self.text, start)?;
+        let Some(second) = scan::next_start(b, after, false)? else {
+            return Err(SvgError::new(SvgErrorKind::OddNumber, start));
+        };
+        let (y, after) = scan::number(self.text, second)?;
+        Ok(Some((Point::new(x, y), after)))
+    }
+}
+
+impl<'t> Iterator for Points<'t> {
+    type Item = Result<Point, SvgError>;
+
+    ghost next_gives = { specs.Lifted specs.Gives_point };
+    ghost remaining = { specs.points_left };
+
+    fn next(&mut self) -> Option<Result<Point, SvgError>> {
+        if self.at >= self.end {
+            return None;
+        }
+        match self.read() {
+            Ok(Some((point, after))) => {
+                self.at = if after > self.at { after } else { self.end };
+                Some(Ok(point))
+            }
+            Ok(None) => {
+                self.at = self.end;
+                None
+            }
+            Err(error) => {
+                self.at = self.end;
+                Some(Err(error))
+            }
+        }
+    }
+}

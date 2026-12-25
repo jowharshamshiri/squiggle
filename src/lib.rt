@@ -1,0 +1,31 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! The small languages inside of SVG's attributes, read into values: path data, points, transform lists, `viewBox`, `preserveAspectRatio`,
+//! numbers, lengths and angles; and path data written back.
+
+#![targets("x86_64-linux")]
+#![total]
+
+mod arc;
+mod error;
+mod fit;
+mod length;
+mod list;
+mod matrix;
+mod path;
+mod real;
+mod scan;
+#[cfg(test)]
+mod tests;
+mod write;
+
+pub use arc::Arc;
+pub use error::{SvgError, SvgErrorKind};
+pub use fit::{Align, Fit, ViewBox};
+pub use length::{Angle, AngleUnit, Length, Lengths, Unit};
+pub use list::{Numbers, Points, number};
+pub use matrix::{Matrix, Transform, Transforms};
+pub use path::{Segment, Segments, Shape, Step, Steps};
+pub use real::Point;
+pub use write::{PathWriter, WriteError};

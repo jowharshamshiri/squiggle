@@ -1,0 +1,73 @@
+-- Copyright 2026 The squiggle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+-- That the iterators end: each thing that one gives leaves less to look at.
+
+pub from Rattle.core.specs.Traits.Iterator use Lifted
+pub from Rattle.core.specs.Traits.Iterator.Ending use endless
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Traits.Iterator.Ending use Remaining
+from Rattle.squiggle.types use length-Lengths, list-Numbers, list-Points, matrix-Transforms, path-Segments, path-Steps
+from RattleGenerated.Prelude use None, Option, Some, ℕ, ⊤, ◌-◌, ◌<◌
+
+-- How much text there is from one place to another.
+abbrev pub span : (at end : ℕ) → ℕ
+span at end = end - at
+
+abbrev pub Goes_on : {A : Type 0} → (at end : ℕ) → Option A → (next next_end : ℕ) → Type 0
+Goes_on _ _ None _ _ = ⊤
+Goes_on at end (Some _) next next_end = span next next_end < span at end
+
+abbrev pub Gives_number : {A : Type 0} → list-Numbers → Option A → list-Numbers → Type 0
+Gives_number before it after = Goes_on before.at before.end it after.at after.end
+
+abbrev pub numbers_left {ℓ} : {A : Type 0} → Remaining (Lifted {ℓ} (Gives_number {A = A}))
+numbers_left = record {
+  at_most = λ it. span it.at it.end;
+  shrinks = λ before x after step _. let it = step.lower in grind auto;
+}
+
+abbrev pub Gives_point : {A : Type 0} → list-Points → Option A → list-Points → Type 0
+Gives_point before it after = Goes_on before.at before.end it after.at after.end
+
+abbrev pub points_left {ℓ} : {A : Type 0} → Remaining (Lifted {ℓ} (Gives_point {A = A}))
+points_left = record {
+  at_most = λ it. span it.at it.end;
+  shrinks = λ before x after step _. let it = step.lower in grind auto;
+}
+
+abbrev pub Gives_length : {A : Type 0} → length-Lengths → Option A → length-Lengths → Type 0
+Gives_length before it after = Goes_on before.at before.end it after.at after.end
+
+abbrev pub lengths_left {ℓ} : {A : Type 0} → Remaining (Lifted {ℓ} (Gives_length {A = A}))
+lengths_left = record {
+  at_most = λ it. span it.at it.end;
+  shrinks = λ before x after step _. let it = step.lower in grind auto;
+}
+
+abbrev pub Gives_transform : {A : Type 0} → matrix-Transforms → Option A → matrix-Transforms → Type 0
+Gives_transform before it after = Goes_on before.at before.end it after.at after.end
+
+abbrev pub transforms_left {ℓ} : {A : Type 0} → Remaining (Lifted {ℓ} (Gives_transform {A = A}))
+transforms_left = record {
+  at_most = λ it. span it.at it.end;
+  shrinks = λ before x after step _. let it = step.lower in grind auto;
+}
+
+abbrev pub Gives_segment : {A : Type 0} → path-Segments → Option A → path-Segments → Type 0
+Gives_segment before it after = Goes_on before.at before.end it after.at after.end
+
+abbrev pub segments_left {ℓ} : {A : Type 0} → Remaining (Lifted {ℓ} (Gives_segment {A = A}))
+segments_left = record {
+  at_most = λ it. span it.at it.end;
+  shrinks = λ before x after step _. let it = step.lower in grind auto;
+}
+
+abbrev pub Gives_step : {A : Type 0} → path-Steps → Option A → path-Steps → Type 0
+Gives_step before it after = Goes_on before.segments.at before.segments.end it after.segments.at after.segments.end
+
+abbrev pub steps_left {ℓ} : {A : Type 0} → Remaining (Lifted {ℓ} (Gives_step {A = A}))
+steps_left = record {
+  at_most = λ it. span it.segments.at it.segments.end;
+  shrinks = λ before x after step _. let it = step.lower in grind auto;
+}

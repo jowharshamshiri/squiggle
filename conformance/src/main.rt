@@ -1,0 +1,295 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Reads every attribute of the published cases in this folder with squiggle and compares it with `expected.txt`, and times squiggle on texts
+//! that make work grow.
+
+#![dialect(Rust)]
+
+use squiggle::{Align, Fit, Matrix, PathWriter, Point, Points, Segments, Step, Steps, SvgErrorKind, Transform, Transforms, ViewBox};
+use std::process::ExitCode;
+use std::time::Instant;
+
+/// What stands before an attribute's value in the cases, and which language the value is in.
+const MARKS: [(&str, &str); 12] = [
+    ("d=", "path"),
+    ("'d', ", "path"),
+    ("input: ", "path"),
+    ("createPath(", "path"),
+    ("path(", "path"),
+    ("points=", "points"),
+    ("shape(tag, ", "points"),
+    ("transform=", "transform"),
+    ("gradientTransform=", "transform"),
+    ("patternTransform=", "transform"),
+    ("viewBox=", "viewBox"),
+    ("preserveAspectRatio=", "preserveAspectRatio"),
+];
+
+/// The text that JavaScript makes of a string's source.
+fn of_script(source: &str) -> String {
+    let mut out = String::new();
+    let mut rest = source.chars();
+    while let Some(c) = rest.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        match rest.next() {
+            Some('t') => out.push('\t'),
+            Some('n') => out.push('\n'),
+            Some('r') => out.push('\r'),
+            Some('x') => {
+                let digits: String = rest.by_ref().take(2).collect();
+                out.push(u8::from_str_radix(&digits, 16).expect("two digits") as char);
+            }
+            Some(other) => out.push(other),
+            None => {}
+        }
+    }
+    out
+}
+
+/// The text that XML makes of an attribute's source: references to characters are read.
+fn of_markup(source: &str) -> String {
+    let mut out = String::new();
+    let mut rest = source;
+    while let Some(at) = rest.find("&#") {
+        out.push_str(&rest[..at]);
+        let end = at + rest[at..].find(';').expect("a semicolon");
+        let digits = &rest[at + 2..end];
+        let code = if digits.starts_with('x') { u32::from_str_radix(&digits[1..], 16) } else { digits.parse::<u32>() };
+        out.push(char::from_u32(code.expect("a number")).expect("a character"));
+        rest = &rest[end + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
+fn show(p: Point) -> String {
+    format!("{},{}", p.x(), p.y())
+}
+
+fn show_step(step: Step) -> String {
+    match step {
+        Step::Move(to) => format!("M{}", show(to)),
+        Step::Line(to) => format!("L{}", show(to)),
+        Step::Quad(control, to) => format!("Q{};{}", show(control), show(to)),
+        Step::Cubic(first, second, to) => format!("C{};{};{}", show(first), show(second), show(to)),
+        Step::Arc(a) => format!("A({} {} {} {}) {}", show(a.radii()), a.rotation(), a.is_large() as u8, a.is_sweep() as u8, show(a.to())),
+        Step::Close => String::from("Z"),
+    }
+}
+
+fn show_transform(transform: Transform) -> String {
+    match transform {
+        Transform::Matrix(matrix) => {
+            let parts: Vec<String> = matrix.parts().iter().map(|part| part.to_string()).collect();
+            format!("matrix({})", parts.join(","))
+        }
+        Transform::Translate(x, y) => format!("translate({x},{y})"),
+        Transform::Scale(x, y) => format!("scale({x},{y})"),
+        Transform::Rotate(degrees, center) => format!("rotate({degrees},{})", show(center)),
+        Transform::SkewX(degrees) => format!("skewX({degrees})"),
+        Transform::SkewY(degrees) => format!("skewY({degrees})"),
+    }
+}
+
+fn show_align(align: Align) -> &'static str {
+    match align {
+        Align::Min => "Min",
+        Align::Mid => "Mid",
+        Align::Max => "Max",
+    }
+}
+
+fn result(kind: &str, text: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    match kind {
+        "path" => {
+            for step in Steps::new(text) {
+                out.push(step.map_or(String::from("!"), show_step));
+            }
+        }
+        "points" => {
+            for point in Points::new(text) {
+                out.push(match point {
+                    Ok(point) => show(point),
+                    Err(error) => String::from(if error.kind() == SvgErrorKind::OddNumber { "!odd" } else { "!" }),
+                });
+            }
+        }
+        "transform" => {
+            for transform in Transforms::new(text) {
+                out.push(transform.map_or(String::from("!"), show_transform));
+            }
+        }
+        "viewBox" => out.push(ViewBox::parse(text).map_or(String::from("!"), |v| format!("{} {} {} {}", v.x(), v.y(), v.width(), v.height()))),
+        "preserveAspectRatio" => out.push(Fit::parse(text).map_or(String::from("!"), |fit| {
+            let words = match (fit.is_none(), fit.is_slice()) {
+                (true, true) => "none/slice",
+                (true, false) => "none",
+                (false, true) => "slice",
+                (false, false) => "",
+            };
+            format!("{} {} {words}", show_align(fit.align().0), show_align(fit.align().1))
+        })),
+        _ => panic!("no such language: {kind}"),
+    }
+    out.join(" ")
+}
+
+/// Whether path data that is written, as steps and as segments, is read as the same.
+fn is_kept(text: &str) -> bool {
+    let steps: Vec<Step> = Steps::new(text).filter_map(|step| step.ok()).collect();
+    let (mut absolute, mut same) = (PathWriter::new(), PathWriter::new());
+    for step in steps.iter() {
+        absolute.push(step).expect("a move first");
+    }
+    for segment in Segments::new(text).filter_map(|segment| segment.ok()) {
+        same.push_segment(&segment).expect("a move first");
+    }
+    let again = |text: &str| Steps::new(text).map(|step| step.expect("no mistake")).collect::<Vec<Step>>();
+    again(absolute.text()) == steps && again(same.text()) == steps
+}
+
+/// The attributes of a file in order: the language and the text of each.
+fn attributes(source: &str) -> Vec<(&'static str, String)> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    let mut before = ' ';
+    while at < source.len() {
+        let rest = &source[at..];
+        let c = rest.chars().next().expect("a character");
+        let mut next = at + c.len_utf8();
+        if !(before.is_alphanumeric() || "-_:.".contains(before)) {
+            for (mark, kind) in MARKS {
+                let Some(value) = rest.strip_prefix(mark) else { continue };
+                let Some(quote) = value.chars().next().filter(|&q| q == '"' || q == '\'') else { continue };
+                let Some(end) = value[1..].find(quote) else { return out };
+                let raw = &value[1..1 + end];
+                out.push((kind, if mark.ends_with('=') { of_markup(raw) } else { of_script(raw) }));
+                next = at + mark.len() + end + 2;
+                break;
+            }
+        }
+        before = source[..next].chars().next_back().expect("a character");
+        at = next;
+    }
+    out
+}
+
+fn run_cases() -> bool {
+    let sums = std::fs::read_to_string("SHA256SUMS").expect("SHA256SUMS");
+    let expected = std::fs::read_to_string("expected.txt").expect("expected.txt");
+    let mut expected = expected.lines();
+    let (mut count, mut wrong) = (0, 0);
+    for line in sums.lines() {
+        let name = line.split_whitespace().nth(1).expect("a name");
+        if !name.ends_with(".svg") && !name.ends_with(".html") {
+            continue;
+        }
+        let source = std::fs::read_to_string(name).expect(name);
+        for (kind, text) in attributes(&source) {
+            let given = format!("{name}\t{kind}\t{}", result(kind, &text));
+            let wanted = expected.next().unwrap_or("nothing");
+            count += 1;
+            if given != wanted {
+                println!("WRONG {text:?}\n  gives {given}\n  not   {wanted}");
+                wrong += 1;
+            } else if kind == "path" && !is_kept(&text) {
+                println!("WRONG {name}: {text:?} is not written as it was read");
+                wrong += 1;
+            }
+        }
+    }
+    if let Some(left) = expected.next() {
+        println!("WRONG {left}\n  has no text");
+        wrong += 1;
+    }
+    println!("{count} attributes, {wrong} wrong");
+    wrong == 0
+}
+
+/// Texts that make work grow: a name, what begins one, what is said again and again, and what ends it.
+const HARD: [(&str, &str, &str, &str); 14] = [
+    ("digits", "M0 0L", "9", " 1"),
+    ("digits behind the point", "M0 0L.", "1", " 1"),
+    ("digits of an exponent", "M0 0L1e", "9", " 1"),
+    ("relative lines", "M0 0", "h1", ""),
+    ("numbers alone", "M0 0", " 1 1", ""),
+    ("arcs with flags together", "M0 0a", "1 1 0 0110 10 ", ""),
+    ("points without spaces", "M0 0", ".1.1", ""),
+    ("closes", "M0 0", "z", ""),
+    ("moves", "", "M0 0", ""),
+    ("short curves", "M0 0", "t1 1", ""),
+    ("spaces", "M0 0", " ", "z"),
+    ("transforms", "", "scale(1.1)", ""),
+    ("turns", "", "rotate(1,2,3),", "scale(1)"),
+    ("spaces in a transform", "scale(1", " ", ")"),
+];
+
+/// The microseconds that reading `text` takes, with its arcs made into curves and all of it written, and how many bytes that gives.
+fn time(text: &str) -> (u128, usize) {
+    let mut least = u128::MAX;
+    let mut size = 0;
+    for _ in 0..3 {
+        let start = Instant::now();
+        size = 0;
+        let mut out = PathWriter::new();
+        let mut from = Point::new(0.0, 0.0);
+        for step in Steps::new(text) {
+            let Ok(step) = step else { break };
+            if let Step::Arc(arc) = step {
+                for curve in arc.curves(from) {
+                    out.push(&curve).expect("a move first");
+                }
+            } else {
+                out.push(&step).expect("a move first");
+            }
+            from = step.end().unwrap_or(from);
+        }
+        size += out.finish().len();
+        size += Points::new(text).count();
+        if let Ok(matrix) = Matrix::parse(text) {
+            size += matrix.parts().iter().filter(|part| part.is_finite()).count();
+        }
+        least = least.min(start.elapsed().as_micros());
+    }
+    (least, size)
+}
+
+fn run_times() -> bool {
+    let mut is_right = true;
+    for (name, before, again, after) in HARD {
+        let make = |n: usize| format!("{before}{}{after}", again.repeat(n / again.len()));
+        let ((few, _), (many, size)) = (time(&make(100_000)), time(&make(1_000_000)));
+        let is_linear = many <= few.max(300) * 30;
+        println!("{} {name}: 100 kB in {few} µs, 1 MB in {many} µs, {size} bytes made", if is_linear { "ok   " } else { "SLOW " });
+        is_right &= is_linear;
+    }
+    is_right
+}
+
+fn main() -> ExitCode {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let words: Vec<&str> = arguments.iter().map(|a| a.as_str()).collect();
+    let is_right = match words.as_slice() {
+        ["cases"] => run_cases(),
+        ["times"] => run_times(),
+        // Reads lines of a language, a tab and a text, and writes what it makes of each.
+        ["results", name] => {
+            let source = std::fs::read_to_string(name).expect(name);
+            for line in source.split_terminator('\n') {
+                let (kind, text) = line.split_once('\t').expect("a tab");
+                println!("{}", result(kind, text));
+            }
+            true
+        }
+        _ => {
+            eprintln!("usage: conformance cases | times | results FILE");
+            false
+        }
+    };
+    if is_right { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+}

@@ -1,0 +1,108 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Arithmetic in the middle of a computation, which may give a NaN or an infinity, and the number at its end, which is neither.
+
+use core::num::MaybeNan;
+
+/// A number in the middle of a computation. No operation on it can fail.
+pub(crate) type Real = MaybeNan<f64>;
+
+pub(crate) const PI: f64 = 3.141592653589793;
+
+pub(crate) fn real(value: f64) -> Real {
+    MaybeNan::new(value)
+}
+
+/// The number that a computation gave: the largest or the least `f64` in place of an infinity, and 0 in place of a NaN. Every number that the can
+/// gives, and each that a caller gives it, comes through here.
+pub(crate) fn held(value: Real) -> f64
+    ensures { specs.f64.is_nan result ≡ false }
+{
+    let number = f64::from_bits(value.to_bits());
+    if number > f64::MAX {
+        f64::MAX
+    } else if number < f64::MIN {
+        f64::MIN
+    } else if number == number {
+        number
+    } else {
+        0.0
+    }
+}
+
+/// The sum, which stops at the largest number.
+pub(crate) fn sum(a: f64, b: f64) -> f64 {
+    held(real(a) + real(b))
+}
+
+/// A point, or a way from one point to another. Its coordinates are finite.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Point {
+    x: f64,
+    y: f64,
+}
+
+impl Point {
+    /// An infinite coordinate becomes the largest `f64` of its sign, and a NaN becomes 0.
+    pub fn new(x: f64, y: f64) -> Point {
+        Point { x: held(real(x)), y: held(real(y)) }
+    }
+
+    pub fn x(self) -> f64 {
+        self.x
+    }
+
+    pub fn y(self) -> f64 {
+        self.y
+    }
+
+    /// This point, moved by `way`.
+    pub(crate) fn moved(self, way: Point) -> Point {
+        Point { x: sum(self.x, way.x), y: sum(self.y, way.y) }
+    }
+
+    /// `other`, seen from the other side of this point.
+    pub(crate) fn mirrored(self, other: Point) -> Point {
+        let across = |at: f64, from: f64| held(real(at) + (real(at) - real(from)));
+        Point { x: across(self.x, other.x), y: across(self.y, other.y) }
+    }
+}
+
+/// The sine and cosine of an angle in degrees, exact at each multiple of 90.
+pub(crate) fn sin_cos(degrees: f64) -> (f64, f64) {
+    let rest = real(degrees) % real(360.0);
+    let size = rest.abs();
+    // A quarter turn or more is taken off, so that what is left is at most 45 degrees from 0.
+    let (quarters, left): (u8, f64) = if size >= real(315.0) {
+        (0, 360.0)
+    } else if size >= real(225.0) {
+        (3, 270.0)
+    } else if size >= real(135.0) {
+        (2, 180.0)
+    } else if size >= real(45.0) {
+        (1, 90.0)
+    } else {
+        (0, 0.0)
+    };
+    let (s, c) = radians(held(size - real(left))).sin_cos();
+    let (s, c) = (real(s), real(c));
+    let (sine, cosine) = match quarters {
+        0 => (s, c),
+        1 => (c, -s),
+        2 => (-s, -c),
+        _ => (-c, s),
+    };
+    // An exact 0 is written without a sign.
+    let sine = if rest < real(0.0) { -sine } else { sine };
+    (held(sine + real(0.0)), held(cosine + real(0.0)))
+}
+
+pub(crate) fn radians(degrees: f64) -> f64 {
+    held(real(degrees) * real(PI) / real(180.0))
+}
+
+/// The tangent of an angle in degrees. It is large at 90, and not infinite, since no `f64` is a quarter turn in radians.
+pub(crate) fn tangent(degrees: f64) -> f64 {
+    held(real(radians(held(real(degrees) % real(360.0))).tan()))
+}

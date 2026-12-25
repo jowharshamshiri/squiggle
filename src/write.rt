@@ -1,0 +1,134 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Path data written so that it reads back the same.
+
+use crate::arc::Arc;
+use crate::path::{Segment, Shape, Step};
+use crate::real::Point;
+use std::error::Error;
+use std::fmt::{self, Display, Formatter};
+use std::string::{String, ToString};
+
+/// Path data does not begin with a `Move`, without which nothing of it would be read back.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WriteError;
+
+impl Display for WriteError {
+    // It writes some text, so writing it into a string never fails.
+    ghost shows = { λ _. Some specs.any_text };
+
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.write_str(text_of(*self))
+    }
+}
+
+fn text_of(_error: WriteError) -> &'static str {
+    "path data must begin with a move"
+}
+
+impl Error for WriteError {}
+
+/// Writes path data. A number has the fewest digits that read back as it, and an exponent if it is very large or small; a space parts two, unless
+/// a minus sign does.
+#[derive(Drop)]
+pub struct PathWriter {
+    text: String,
+}
+
+impl PathWriter {
+    pub fn new() -> PathWriter {
+        PathWriter { text: String::new() }
+    }
+
+    /// What is written so far.
+    pub fn text(&self) -> &str {
+        self.text.as_str()
+    }
+
+    pub fn finish(self) -> String {
+        self.text
+    }
+
+    /// Writes a step, with a capital letter. The first is a `Move`, or nothing is written and the text stays as it was. After it any step may
+    /// follow any other: one behind a `Close` begins a subpath where the last one began.
+    pub fn push(&mut self, step: &Step) -> Result<(), WriteError> {
+        let shape = match *step {
+            Step::Move(to) => Shape::Move(to),
+            Step::Line(to) => Shape::Line(to),
+            Step::Quad(control, to) => Shape::Quad(control, to),
+            Step::Cubic(first, second, to) => Shape::Cubic(first, second, to),
+            Step::Arc(arc) => Shape::Arc(arc),
+            Step::Close => Shape::Close,
+        };
+        self.shape(shape, false)
+    }
+
+    /// Writes a segment as it was written: relative or not, in the short form or not. What it draws depends on what is before it. The first is a
+    /// `Move`, as in `push`.
+    pub fn push_segment(&mut self, segment: &Segment) -> Result<(), WriteError> {
+        self.shape(segment.shape(), segment.is_relative())
+    }
+
+    fn shape(&mut self, shape: Shape, is_relative: bool) -> Result<(), WriteError> {
+        let is_move = match shape {
+            Shape::Move(_) => true,
+            _ => false,
+        };
+        if self.text.len() == 0 && !is_move {
+            return Err(WriteError);
+        }
+        let letter = match shape {
+            Shape::Move(_) => 'M',
+            Shape::Line(_) => 'L',
+            Shape::Horizontal(_) => 'H',
+            Shape::Vertical(_) => 'V',
+            Shape::Cubic(_, _, _) => 'C',
+            Shape::SmoothCubic(_, _) => 'S',
+            Shape::Quad(_, _) => 'Q',
+            Shape::SmoothQuad(_) => 'T',
+            Shape::Arc(_) => 'A',
+            Shape::Close => 'Z',
+        };
+        self.text.push(if is_relative { letter.to_ascii_lowercase() } else { letter });
+        match shape {
+            Shape::Move(to) | Shape::Line(to) | Shape::SmoothQuad(to) => self.point(to, true),
+            Shape::Horizontal(n) | Shape::Vertical(n) => self.number(n, true),
+            Shape::Cubic(first, second, to) => {
+                self.point(first, true);
+                self.point(second, false);
+                self.point(to, false);
+            }
+            Shape::SmoothCubic(first, to) | Shape::Quad(first, to) => {
+                self.point(first, true);
+                self.point(to, false);
+            }
+            Shape::Arc(arc) => self.arc(arc),
+            Shape::Close => {}
+        }
+        Ok(())
+    }
+
+    fn arc(&mut self, arc: Arc) {
+        self.point(arc.radii(), true);
+        self.number(arc.rotation(), false);
+        self.text.push_str(if arc.is_large() { " 1" } else { " 0" });
+        self.text.push_str(if arc.is_sweep() { " 1" } else { " 0" });
+        self.point(arc.to(), false);
+    }
+
+    fn point(&mut self, point: Point, is_first: bool) {
+        self.number(point.x(), is_first);
+        self.number(point.y(), false);
+    }
+
+    fn number(&mut self, value: f64, is_first: bool) {
+        let size = value.abs();
+        // Written out, a number may have over 300 digits.
+        let digits = if size != 0.0 && (size < 0.00001 || size >= 1000000000000000.0) { format!("{value:e}") } else { value.to_string() };
+        if !is_first && !digits.as_str().starts_with('-') {
+            self.text.push(' ');
+        }
+        self.text.push_str(digits.as_str());
+    }
+}

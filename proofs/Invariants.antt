@@ -1,0 +1,22 @@
+-- Copyright 2026 The squiggle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Each step of a search goes on by a byte.
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.squiggle.crate.given use length-unit_end-given, scan-digits-given, scan-letters-given, scan-space-given
+from RattleGenerated.Prelude use length, ⊤, ◌-◌
+
+abbrev pub scan-space {𝓁} : scan-space-given {𝓁, _}
+scan-space = record { loop-i = λ now. ⊤; loop-i-measure = λ now. length now.b - now.i }
+
+abbrev pub scan-digits {𝓁} : scan-digits-given {𝓁, _}
+scan-digits = record { loop-i = λ now. ⊤; loop-i-measure = λ now. length now.b - now.i }
+
+abbrev pub scan-letters {𝓁} : scan-letters-given {𝓁, _}
+scan-letters = record { loop-i = λ now. ⊤; loop-i-measure = λ now. length now.b - now.i }
+
+abbrev pub length-unit_end {𝓁} : length-unit_end-given {𝓁, _}
+length-unit_end = record { loop-i = λ now. ⊤; loop-i-measure = λ now. length now.b - now.i }

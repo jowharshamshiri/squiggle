@@ -1,0 +1,88 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! What is wrong with a text, and where.
+
+use std::error::Error;
+use std::fmt::{self, Display, Formatter};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SvgErrorKind {
+    /// Path data does not begin with `M` or `m`.
+    MissingMove,
+    /// What stands where a command should be is none.
+    UnknownCommand,
+    /// A number was wanted. `1.` is none: a digit follows the point.
+    MissingNumber,
+    /// A flag of an arc is neither 0 nor 1.
+    BadFlag,
+    /// A comma that parts nothing.
+    StrayComma,
+    /// The last number of a list of points has no partner. SVG drops it and keeps the points.
+    OddNumber,
+    /// What stands where `matrix`, `translate`, `scale`, `rotate`, `skewX` or `skewY` should be is none of them.
+    UnknownFunction,
+    /// A `(` or `)` was wanted.
+    MissingBracket,
+    /// The function does not take this many numbers.
+    WrongCount,
+    /// No unit that the can knows.
+    UnknownUnit,
+    /// No word that `preserveAspectRatio` has.
+    UnknownWord,
+    /// The width or height of a `viewBox` is below 0.
+    NegativeSize,
+    /// More text behind the end.
+    Extra,
+}
+
+/// A mistake and its place. It holds nothing of the text, which may be secret or break a log line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SvgError {
+    kind: SvgErrorKind,
+    at: usize,
+}
+
+impl SvgError {
+    pub(crate) fn new(kind: SvgErrorKind, at: usize) -> SvgError {
+        SvgError { kind, at }
+    }
+
+    pub fn kind(self) -> SvgErrorKind {
+        self.kind
+    }
+
+    /// The byte of the text where it is, or the text's length if something is missing at its end.
+    pub fn at(self) -> usize {
+        self.at
+    }
+}
+
+impl Display for SvgError {
+    // It writes some text, whatever the error, so writing it into a string never fails.
+    ghost shows = { λ _. Some specs.any_text };
+
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.write_str(text_of(*self))
+    }
+}
+
+fn text_of(error: SvgError) -> &'static str {
+    match error.kind {
+        SvgErrorKind::MissingMove => "path data does not begin with M or m",
+        SvgErrorKind::UnknownCommand => "no command of path data",
+        SvgErrorKind::MissingNumber => "a number is missing",
+        SvgErrorKind::BadFlag => "a flag of an arc is neither 0 nor 1",
+        SvgErrorKind::StrayComma => "a comma that parts nothing",
+        SvgErrorKind::OddNumber => "the last number of the points has no partner",
+        SvgErrorKind::UnknownFunction => "no transform function",
+        SvgErrorKind::MissingBracket => "a bracket is missing",
+        SvgErrorKind::WrongCount => "the transform function does not take this many numbers",
+        SvgErrorKind::UnknownUnit => "an unknown unit",
+        SvgErrorKind::UnknownWord => "no word of preserveAspectRatio",
+        SvgErrorKind::NegativeSize => "a width or height below 0",
+        SvgErrorKind::Extra => "there is more after the end",
+    }
+}
+
+impl Error for SvgError {}

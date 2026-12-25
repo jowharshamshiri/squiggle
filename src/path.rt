@@ -1,0 +1,326 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Path data (SVG 2 §9.3): as it is written, and as absolute steps.
+
+use crate::arc::Arc;
+use crate::error::{SvgError, SvgErrorKind};
+use crate::matrix::Matrix;
+use crate::real::Point;
+use crate::scan;
+
+/// What a segment draws, with its numbers as they are written.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Shape {
+    Move(Point),
+    Line(Point),
+    /// A line to an x.
+    Horizontal(f64),
+    /// A line to a y.
+    Vertical(f64),
+    /// Two control points and the end.
+    Cubic(Point, Point, Point),
+    /// The second control point and the end. The first mirrors the one before.
+    SmoothCubic(Point, Point),
+    /// The control point and the end.
+    Quad(Point, Point),
+    /// The end. The control point mirrors the one before.
+    SmoothQuad(Point),
+    Arc(Arc),
+    Close,
+}
+
+/// One segment of path data as it is written. Where a letter stands for many, each is a segment, and pairs behind the first of an `M` are lines.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Segment {
+    shape: Shape,
+    is_relative: bool,
+    start: usize,
+    end: usize,
+}
+
+impl Segment {
+    pub fn shape(self) -> Shape {
+        self.shape
+    }
+
+    /// Whether its points count from where the path stands: its letter is a small one.
+    pub fn is_relative(self) -> bool {
+        self.is_relative
+    }
+
+    /// The byte of the text where it begins: its letter, or its first number.
+    pub fn start(self) -> usize {
+        self.start
+    }
+
+    /// The byte behind its last.
+    pub fn end(self) -> usize {
+        self.end
+    }
+}
+
+/// The segments of path data, short forms and relative ones as they are. A mistake is the last thing that it gives: SVG draws what came before.
+///
+/// It reads one thing that the grammar refuses, since most browsers do: a comma behind the last number of a command, as in `M1 1,L2 2`.
+#[derive(Clone, Copy)]
+pub struct Segments<'t> {
+    text: &'t str,
+    at: usize,
+    end: usize,
+    /// The letter that numbers alone continue, or 0 before the first.
+    command: u8,
+}
+
+/// How many numbers a command takes, by its capital letter.
+fn count_of(letter: u8) -> Option<usize> {
+    match letter {
+        b'M' | b'L' | b'T' => Some(2),
+        b'H' | b'V' => Some(1),
+        b'C' => Some(6),
+        b'S' | b'Q' => Some(4),
+        b'A' => Some(7),
+        b'Z' => Some(0),
+        _ => None,
+    }
+}
+
+/// What a letter with its numbers draws.
+fn shape_of(letter: u8, n: &[f64; 7]) -> Shape {
+    let first = Point::new(n[0], n[1]);
+    let second = Point::new(n[2], n[3]);
+    match letter {
+        b'M' => Shape::Move(first),
+        b'L' => Shape::Line(first),
+        b'H' => Shape::Horizontal(n[0]),
+        b'V' => Shape::Vertical(n[0]),
+        b'C' => Shape::Cubic(first, second, Point::new(n[4], n[5])),
+        b'S' => Shape::SmoothCubic(first, second),
+        b'Q' => Shape::Quad(first, second),
+        b'T' => Shape::SmoothQuad(first),
+        b'A' => Shape::Arc(Arc::new(first, n[2], n[3] != 0.0, n[4] != 0.0, Point::new(n[5], n[6]))),
+        _ => Shape::Close,
+    }
+}
+
+impl<'t> Segments<'t> {
+    pub fn new(text: &'t str) -> Segments<'t>
+        ensures ends { specs.span result.at result.end < specs.endless }
+    {
+        Segments { text, at: 0, end: text.len(), command: 0 }
+    }
+
+    /// The segment at `start`, its letter, and where the next may begin.
+    fn read(self, start: usize) -> Result<(Segment, u8, usize), SvgError> {
+        let b = self.text.as_bytes();
+        let c = if start < b.len() { b[start] } else { 0 };
+        if self.command == 0 && c != b'M' && c != b'm' {
+            return Err(SvgError::new(SvgErrorKind::MissingMove, start));
+        }
+        let (command, first) = if scan::is_letter(c) {
+            (c, scan::space(b, start.saturating_add(1)))
+        } else if scan::begins_number(c) && self.command != b'Z' && self.command != b'z' {
+            let next = match self.command {
+                b'M' => b'L',
+                b'm' => b'l',
+                other => other,
+            };
+            (next, start)
+        } else {
+            return Err(SvgError::new(if c == b',' { SvgErrorKind::StrayComma } else { SvgErrorKind::UnknownCommand }, start));
+        };
+        let letter = command.to_ascii_uppercase();
+        let Some(count) = count_of(letter) else { return Err(SvgError::new(SvgErrorKind::UnknownCommand, start)) };
+        let mut n: [f64; 7] = [0.0; 7];
+        let mut k: usize = 0;
+        let mut at = first;
+        // Behind the last number, or behind the letter if there is none.
+        let mut end = start.saturating_add(1);
+        for slot in n.iter_mut() {
+            if k >= count {
+                break;
+            }
+            let (value, after) = if letter == b'A' && (k == 3 || k == 4) {
+                if scan::has(b, at, b'0') || scan::has(b, at, b'1') {
+                    (if scan::has(b, at, b'1') { 1.0 } else { 0.0 }, at.saturating_add(1))
+                } else {
+                    return Err(SvgError::new(if scan::has(b, at, b',') { SvgErrorKind::StrayComma } else { SvgErrorKind::BadFlag }, at));
+                }
+            } else {
+                scan::number(self.text, at)?
+            };
+            *slot = value;
+            end = after;
+            at = scan::comma(b, after);
+            k = k.saturating_add(1);
+        }
+        let segment = Segment { shape: shape_of(letter, &n), is_relative: command >= b'a', start, end };
+        Ok((segment, command, if count == 0 { end } else { at }))
+    }
+}
+
+impl<'t> Iterator for Segments<'t> {
+    type Item = Result<Segment, SvgError>;
+
+    ghost next_gives = { specs.Lifted specs.Gives_segment };
+    ghost remaining = { specs.segments_left };
+
+    fn next(&mut self) -> Option<Result<Segment, SvgError>> {
+        if self.at >= self.end {
+            return None;
+        }
+        let start = scan::space(self.text.as_bytes(), self.at);
+        if start >= self.end {
+            self.at = self.end;
+            return None;
+        }
+        match self.read(start) {
+            Ok((segment, command, after)) => {
+                self.at = if after > self.at { after } else { self.end };
+                self.command = command;
+                Some(Ok(segment))
+            }
+            Err(error) => {
+                self.at = self.end;
+                Some(Err(error))
+            }
+        }
+    }
+}
+
+/// One step of a path, with absolute points and no short forms.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Step {
+    Move(Point),
+    Line(Point),
+    /// The control point and the end.
+    Quad(Point, Point),
+    /// Two control points and the end.
+    Cubic(Point, Point, Point),
+    Arc(Arc),
+    /// Back to where the subpath began. A step behind it that is no `Move` begins the next subpath there.
+    Close,
+}
+
+impl Step {
+    /// Where it ends. `Close` does not say.
+    pub fn end(self) -> Option<Point> {
+        match self {
+            Step::Move(to) | Step::Line(to) | Step::Quad(_, to) | Step::Cubic(_, _, to) => Some(to),
+            Step::Arc(arc) => Some(arc.to()),
+            Step::Close => None,
+        }
+    }
+
+    /// The step that this one becomes when every point goes through `matrix`. An arc stays one, unless the matrix flattens the plane: see
+    /// `Arc::mapped`.
+    pub fn mapped(self, matrix: &Matrix) -> Step {
+        match self {
+            Step::Move(to) => Step::Move(matrix.apply(to)),
+            Step::Line(to) => Step::Line(matrix.apply(to)),
+            Step::Quad(control, to) => Step::Quad(matrix.apply(control), matrix.apply(to)),
+            Step::Cubic(first, second, to) => Step::Cubic(matrix.apply(first), matrix.apply(second), matrix.apply(to)),
+            Step::Arc(arc) => arc.mapped(matrix),
+            Step::Close => Step::Close,
+        }
+    }
+}
+
+/// What the last step leaves for a short form behind it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Last {
+    Cubic,
+    Quad,
+    Other,
+}
+
+/// The steps of path data. A mistake is the last thing that it gives: SVG draws what came before. It reads what `Segments` does.
+#[derive(Clone, Copy)]
+pub struct Steps<'t> {
+    segments: Segments<'t>,
+    at: Point,
+    /// Where the subpath began.
+    start: Point,
+    /// The last control point, if `last` says that there is one.
+    control: Point,
+    last: Last,
+}
+
+impl<'t> Steps<'t> {
+    pub fn new(text: &'t str) -> Steps<'t>
+        ensures ends { specs.span result.segments.at result.segments.end < specs.endless }
+    {
+        let origin = Point::new(0.0, 0.0);
+        Steps { segments: Segments::new(text), at: origin, start: origin, control: origin, last: Last::Other }
+    }
+
+    /// The step that `segment` makes, and what is left for the next one: where the path stands, where its subpath began, and a control point.
+    fn step(self, segment: Segment) -> (Step, Point, Point, Point, Last) {
+        let (at, start) = (self.at, self.start);
+        // What is absolute stays as it is: a sum with 0 would lose the sign of -0.
+        let placed = |p: Point| if segment.is_relative { p.moved(at) } else { p };
+        match segment.shape {
+            Shape::Move(to) => {
+                let to = placed(to);
+                (Step::Move(to), to, to, to, Last::Other)
+            }
+            Shape::Line(to) => {
+                let to = placed(to);
+                (Step::Line(to), to, start, to, Last::Other)
+            }
+            Shape::Horizontal(x) => {
+                let to = Point::new(placed(Point::new(x, 0.0)).x(), at.y());
+                (Step::Line(to), to, start, to, Last::Other)
+            }
+            Shape::Vertical(y) => {
+                let to = Point::new(at.x(), placed(Point::new(0.0, y)).y());
+                (Step::Line(to), to, start, to, Last::Other)
+            }
+            Shape::Cubic(first, second, to) => {
+                let (first, second, to) = (placed(first), placed(second), placed(to));
+                (Step::Cubic(first, second, to), to, start, second, Last::Cubic)
+            }
+            Shape::SmoothCubic(second, to) => {
+                let first = if self.last == Last::Cubic { at.mirrored(self.control) } else { at };
+                let (second, to) = (placed(second), placed(to));
+                (Step::Cubic(first, second, to), to, start, second, Last::Cubic)
+            }
+            Shape::Quad(control, to) => {
+                let (control, to) = (placed(control), placed(to));
+                (Step::Quad(control, to), to, start, control, Last::Quad)
+            }
+            Shape::SmoothQuad(to) => {
+                let control = if self.last == Last::Quad { at.mirrored(self.control) } else { at };
+                let to = placed(to);
+                (Step::Quad(control, to), to, start, control, Last::Quad)
+            }
+            Shape::Arc(arc) => {
+                let to = placed(arc.to());
+                (Step::Arc(arc.ending(to)), to, start, to, Last::Other)
+            }
+            Shape::Close => (Step::Close, start, start, start, Last::Other),
+        }
+    }
+}
+
+impl<'t> Iterator for Steps<'t> {
+    type Item = Result<Step, SvgError>;
+
+    ghost next_gives = { specs.Lifted specs.Gives_step };
+    ghost remaining = { specs.steps_left };
+
+    fn next(&mut self) -> Option<Result<Step, SvgError>> {
+        match self.segments.next() {
+            Some(Ok(segment)) => {
+                let (step, at, start, control, last) = self.step(segment);
+                self.at = at;
+                self.start = start;
+                self.control = control;
+                self.last = last;
+                Some(Ok(step))
+            }
+            Some(Err(error)) => Some(Err(error)),
+            None => None,
+        }
+    }
+}

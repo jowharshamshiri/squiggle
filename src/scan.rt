@@ -1,0 +1,129 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! White space, commas and numbers. A place is a byte of the text.
+
+use crate::error::{SvgError, SvgErrorKind};
+use crate::real::{held, real};
+
+pub(crate) fn is_space(c: u8) -> bool {
+    c == b' ' || c == b'\t' || c == b'\n' || c == b'\r' || c == 0x0C
+}
+
+fn is_digit(c: u8) -> bool {
+    c >= b'0' && c <= b'9'
+}
+
+pub(crate) fn is_letter(c: u8) -> bool {
+    (c >= b'a' && c <= b'z') || (c >= b'A' && c <= b'Z')
+}
+
+/// Whether a number may begin with `c`.
+pub(crate) fn begins_number(c: u8) -> bool {
+    is_digit(c) || c == b'+' || c == b'-' || c == b'.'
+}
+
+/// Whether the byte at `at` is `c`.
+pub(crate) fn has(b: &[u8], at: usize, c: u8) -> bool {
+    at < b.len() && b[at] == c
+}
+
+/// The first place from `at` on that is no white space.
+pub(crate) fn space(b: &[u8], at: usize) -> usize {
+    let mut i = at;
+    while i < b.len() && is_space(b[i]) {
+        i += 1;
+    }
+    i
+}
+
+/// Behind white space and at most one comma.
+pub(crate) fn comma(b: &[u8], at: usize) -> usize {
+    let i = space(b, at);
+    if has(b, i, b',') { space(b, i.saturating_add(1)) } else { i }
+}
+
+fn digits(b: &[u8], at: usize) -> usize {
+    let mut i = at;
+    while i < b.len() && is_digit(b[i]) {
+        i += 1;
+    }
+    i
+}
+
+/// The first place from `at` on that is no letter.
+pub(crate) fn letters(b: &[u8], at: usize) -> usize {
+    let mut i = at;
+    while i < b.len() && is_letter(b[i]) {
+        i += 1;
+    }
+    i
+}
+
+fn sign(b: &[u8], at: usize) -> usize {
+    if has(b, at, b'+') || has(b, at, b'-') { at.saturating_add(1) } else { at }
+}
+
+/// Where the number at `at` ends: a sign, digits, a point with digits behind it, and an exponent. An `e` without digits is not of the number:
+/// it begins a unit, as in `1em`.
+fn number_end(b: &[u8], at: usize) -> Option<usize> {
+    let first = sign(b, at);
+    let whole = digits(b, first);
+    let mut end = whole;
+    if has(b, whole, b'.') {
+        let point = whole.saturating_add(1);
+        end = digits(b, point);
+        if end == point {
+            return None;
+        }
+    } else if whole == first {
+        return None;
+    }
+    if has(b, end, b'e') || has(b, end, b'E') {
+        let power = sign(b, end.saturating_add(1));
+        let stop = digits(b, power);
+        if stop > power {
+            end = stop;
+        }
+    }
+    Some(end)
+}
+
+/// The number at `at`, and the place behind it: the nearest `f64`, or the largest if it is beyond that.
+pub(crate) fn number(text: &str, at: usize) -> Result<(f64, usize), SvgError> {
+    let b = text.as_bytes();
+    if let Some(end) = number_end(b, at) {
+        if let Some(digits) = text.get(at..end) {
+            if let Ok(value) = digits.parse::<f64>() {
+                return Ok((held(real(value)), end));
+            }
+        }
+    }
+    Err(SvgError::new(if has(b, at, b',') { SvgErrorKind::StrayComma } else { SvgErrorKind::MissingNumber }, at))
+}
+
+/// Nothing if only white space is left from `at` on.
+pub(crate) fn finish(b: &[u8], at: usize) -> Result<(), SvgError> {
+    let end = space(b, at);
+    if end < b.len() { Err(SvgError::new(SvgErrorKind::Extra, end)) } else { Ok(()) }
+}
+
+/// Where the next thing of a list begins. Commas are optional, and one parts two things: none stands before the first or behind the last. None at
+/// the end of the text.
+pub(crate) fn next_start(b: &[u8], at: usize, is_first: bool) -> Result<Option<usize>, SvgError> {
+    let here = space(b, at);
+    if here >= b.len() {
+        return Ok(None);
+    }
+    if !has(b, here, b',') {
+        return Ok(Some(here));
+    }
+    let next = space(b, here.saturating_add(1));
+    if is_first || next >= b.len() {
+        return Err(SvgError::new(SvgErrorKind::StrayComma, here));
+    }
+    if has(b, next, b',') {
+        return Err(SvgError::new(SvgErrorKind::StrayComma, next));
+    }
+    Ok(Some(next))
+}

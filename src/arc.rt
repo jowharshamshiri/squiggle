@@ -1,0 +1,194 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Arcs of ellipses, as path data has them: two radii, a turn, two flags and an end.
+
+use crate::matrix::Matrix;
+use crate::path::Step;
+use crate::real::{PI, Point, Real, held, real, sin_cos};
+use std::vec::Vec;
+
+/// An arc as it is written. It begins where the path stands, which it does not know.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Arc {
+    rx: f64,
+    ry: f64,
+    rotation: f64,
+    is_large: bool,
+    is_sweep: bool,
+    to: Point,
+}
+
+impl Arc {
+    /// `radii` holds the two radii, and `rotation` is the angle from the x axis to the first of them, in degrees.
+    pub fn new(radii: Point, rotation: f64, is_large: bool, is_sweep: bool, to: Point) -> Arc {
+        Arc { rx: radii.x(), ry: radii.y(), rotation: held(real(rotation)), is_large, is_sweep, to }
+    }
+
+    /// The radii as they are written: they may be below 0, or too small to reach the end. `curves` sees to both, as the standard says.
+    pub fn radii(self) -> Point {
+        Point::new(self.rx, self.ry)
+    }
+
+    pub fn rotation(self) -> f64 {
+        self.rotation
+    }
+
+    /// Whether it is the longer way around the ellipse.
+    pub fn is_large(self) -> bool {
+        self.is_large
+    }
+
+    /// Whether it runs from the x axis towards the y axis, which is clockwise where y points down.
+    pub fn is_sweep(self) -> bool {
+        self.is_sweep
+    }
+
+    pub fn to(self) -> Point {
+        self.to
+    }
+
+    pub(crate) fn ending(self, to: Point) -> Arc {
+        Arc { to, ..self }
+    }
+
+    /// The arc from `from` as cubic curves, at most four, each a quarter turn or less. They stray from the ellipse by at most 0.03% of its larger
+    /// radius. As the standard says (SVG 2 §9.5.1), radii count without their sign and grow until they reach the end, a radius of 0 makes a line,
+    /// and an arc to where it begins is nothing.
+    pub fn curves(self, from: Point) -> Vec<Step> {
+        let mut out: Vec<Step> = Vec::new();
+        if from == self.to {
+            return out;
+        }
+        let (mut rx, mut ry) = (real(self.rx).abs(), real(self.ry).abs());
+        if rx == real(0.0) || ry == real(0.0) {
+            out.push(Step::Line(self.to));
+            return out;
+        }
+        let two = real(2.0);
+        let (s, c) = sin_cos(self.rotation);
+        let (s, c) = (real(s), real(c));
+        // Half the way back from the end, seen along the ellipse's axes.
+        let (hx, hy) = (real(from.x()) / two - real(self.to.x()) / two, real(from.y()) / two - real(self.to.y()) / two);
+        let (x, y) = (c * hx + s * hy, c * hy - s * hx);
+        // Radii far too small are first made as large as that, so that no square below is infinite.
+        let (longest, reach) = (rx.max(ry), x.abs().max(y.abs()));
+        if longest < reach {
+            rx = rx / longest * reach;
+            ry = ry / longest * reach;
+        }
+        // From here on the ellipse is a circle of radius 1.
+        let (mut u, mut v) = (x / rx, y / ry);
+        let mut size = u * u + v * v;
+        if size > real(1.0) {
+            let growth = size.sqrt();
+            rx = rx * growth;
+            ry = ry * growth;
+            u = u / growth;
+            v = v / growth;
+            size = real(1.0);
+        }
+        if size < real(1e-30) && !self.is_large {
+            // It strays from a line by less than an f64 tells.
+            out.push(Step::Line(self.to));
+            return out;
+        }
+        size = size.max(real(1e-300));
+        let mut off = ((real(1.0) - size) / size).sqrt();
+        if self.is_large == self.is_sweep {
+            off = -off;
+        }
+        let (cu, cv) = (off * v, -(off * u));
+        let begin = (u - cu, v - cv);
+        let end = (-u - cu, -v - cv);
+        // The turn from one to the other: its half has the sine √size.
+        let short = two * real(held(size.sqrt()).atan2(held((real(1.0) - size).sqrt())));
+        let turn = if self.is_large { two * real(PI) - short } else { short };
+        let quarter = real(PI) / two * real(1.000000001);
+        let (count, parts): (u32, f64) = if turn <= quarter {
+            (1, 1.0)
+        } else if turn <= quarter * two {
+            (2, 2.0)
+        } else if turn <= quarter * real(3.0) {
+            (3, 3.0)
+        } else {
+            (4, 4.0)
+        };
+        let part = (if self.is_sweep { turn } else { -turn }) / real(parts);
+        let pull = real(held(part / real(4.0)).tan()) * real(4.0) / real(3.0);
+        // From the circle back to the ellipse.
+        let way = |p: (Real, Real)| {
+            let (a, b) = (p.0 * rx, p.1 * ry);
+            Point::new(held(c * a - s * b), held(s * a + c * b))
+        };
+        let middle = Point::new(held(real(from.x()) / two + real(self.to.x()) / two), held(real(from.y()) / two + real(self.to.y()) / two));
+        let center = middle.moved(way((cu, cv)));
+        let (mut at, mut here) = (begin, from);
+        let mut done = real(0.0);
+        for k in 1..count + 1 {
+            done = done + real(1.0);
+            let (next, there) = if k == count {
+                (end, self.to)
+            } else {
+                let (sine, cosine) = held(part * done).sin_cos();
+                let (sine, cosine) = (real(sine), real(cosine));
+                let turned = (begin.0 * cosine - begin.1 * sine, begin.0 * sine + begin.1 * cosine);
+                (turned, center.moved(way(turned)))
+            };
+            // A curve leaves and arrives along the circle, square to its radius.
+            let first = here.moved(way((-(at.1 * pull), at.0 * pull)));
+            let second = there.moved(way((next.1 * pull, -(next.0 * pull))));
+            out.push(Step::Cubic(first, second, there));
+            at = next;
+            here = there;
+        }
+        out
+    }
+
+    /// The arc that this one becomes when every point goes through `matrix`. A matrix that mirrors turns its direction. One that flattens the
+    /// plane leaves no ellipse: then it is a line to its end, without what lay beyond its ends. To keep that, map its `curves`.
+    pub fn mapped(self, matrix: &Matrix) -> Step {
+        let to = matrix.apply(self.to);
+        let [a, b, c, d, _, _] = matrix.parts();
+        if a == 1.0 && b == 0.0 && c == 0.0 && d == 1.0 {
+            return Step::Arc(self.ending(to));
+        }
+        let (rx, ry) = (real(self.rx).abs(), real(self.ry).abs());
+        let zero = real(0.0);
+        let (a, b, c, d) = (real(a), real(b), real(c), real(d));
+        let largest = a.abs().max(b.abs()).max(c.abs().max(d.abs()));
+        if largest == zero || rx == zero || ry == zero {
+            return Step::Line(to);
+        }
+        // Everything is made at most 1, so that no square is infinite.
+        let (a, b, c, d) = (a / largest, b / largest, c / largest, d / largest);
+        let area = a * d - b * c;
+        if area == zero {
+            return Step::Line(to);
+        }
+        let is_sweep = if area < zero { !self.is_sweep } else { self.is_sweep };
+        let made = |x: Real, y: Real, rotation: Real| {
+            let radii = Point::new(held(x * largest), held(y * largest));
+            Step::Arc(Arc { rx: radii.x(), ry: radii.y(), rotation: held(rotation), is_large: self.is_large, is_sweep, to })
+        };
+        if b == zero && c == zero && self.rotation == 0.0 {
+            return made(a.abs() * rx, d.abs() * ry, zero);
+        }
+        let longest = rx.max(ry);
+        let (x, y) = (rx / longest, ry / longest);
+        let (s, k) = sin_cos(self.rotation);
+        let (s, k) = (real(s), real(k));
+        // The matrix that makes the new ellipse of the circle of radius 1, times its transpose, has the squares of the new radii as its
+        // eigenvalues.
+        let (p, q) = ((a * k + c * s) * x, (c * k - a * s) * y);
+        let (r, t) = ((b * k + d * s) * x, (d * k - b * s) * y);
+        let (xx, xy, yy) = (p * p + q * q, p * r + q * t, r * r + t * t);
+        let (mean, half) = ((xx + yy) / real(2.0), (xx - yy) / real(2.0));
+        let apart = (half * half + xy * xy).sqrt();
+        let long = (mean + apart).sqrt();
+        let short = area.abs() * x * y / long;
+        // A circle has no turn: what the sums make of it is noise.
+        let rotation = if apart <= mean * real(1e-14) { zero } else { real(held(xy).atan2(held(half))) * real(90.0) / real(PI) };
+        made(long * longest, short * longest, rotation)
+    }
+}

@@ -1,0 +1,221 @@
+// Copyright 2026 The squiggle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Lengths and angles: a number and a unit.
+
+use crate::error::{SvgError, SvgErrorKind};
+use crate::real::{PI, held, real};
+use crate::scan;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unit {
+    /// A number alone, in user units, which are as long as `px`.
+    None,
+    Px,
+    In,
+    Cm,
+    Mm,
+    Q,
+    Pt,
+    Pc,
+    Percent,
+    Em,
+    Ex,
+    Ch,
+    Rem,
+    Vw,
+    Vh,
+    Vmin,
+    Vmax,
+}
+
+/// A length as it is written.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Length {
+    number: f64,
+    unit: Unit,
+}
+
+impl Length {
+    /// Reads all of `text`: a number and its unit, in capitals or not, with white space around them or none.
+    pub fn parse(text: &str) -> Result<Length, SvgError> {
+        let b = text.as_bytes();
+        let (length, after) = length_at(text, scan::space(b, 0))?;
+        scan::finish(b, after)?;
+        Ok(length)
+    }
+
+    pub fn number(self) -> f64 {
+        self.number
+    }
+
+    pub fn unit(self) -> Unit {
+        self.unit
+    }
+
+    /// Its length in `px`, 96 to the inch, or None if that depends on a font, a window or what it is a percentage of.
+    pub fn px(self) -> Option<f64> {
+        let (times, over) = match self.unit {
+            Unit::None | Unit::Px => (1.0, 1.0),
+            Unit::In => (96.0, 1.0),
+            Unit::Cm => (9600.0, 254.0),
+            Unit::Mm => (960.0, 254.0),
+            Unit::Q => (240.0, 254.0),
+            Unit::Pt => (4.0, 3.0),
+            Unit::Pc => (16.0, 1.0),
+            _ => return None,
+        };
+        Some(held(real(self.number) * real(times) / real(over)))
+    }
+}
+
+/// Behind the unit at `at`: a letter with letters, digits, `-` and `_` behind it, or a `%`, or nothing.
+fn unit_end(b: &[u8], at: usize) -> usize {
+    if scan::has(b, at, b'%') {
+        return at.saturating_add(1);
+    }
+    // A digit or sign right after the number begins the next one, as in `1-1`.
+    if at >= b.len() || !scan::is_letter(b[at]) {
+        return at;
+    }
+    let mut i = at;
+    while i < b.len() && (scan::is_letter(b[i]) || (b[i] >= b'0' && b[i] <= b'9') || b[i] == b'-' || b[i] == b'_') {
+        i += 1;
+    }
+    i
+}
+
+fn length_at(text: &str, at: usize) -> Result<(Length, usize), SvgError> {
+    let (number, start) = scan::number(text, at)?;
+    let end = unit_end(text.as_bytes(), start);
+    let name = text.get(start..end).unwrap_or("");
+    let known: [(&str, Unit); 17] = [
+        ("", Unit::None),
+        ("px", Unit::Px),
+        ("in", Unit::In),
+        ("cm", Unit::Cm),
+        ("mm", Unit::Mm),
+        ("q", Unit::Q),
+        ("pt", Unit::Pt),
+        ("pc", Unit::Pc),
+        ("%", Unit::Percent),
+        ("em", Unit::Em),
+        ("ex", Unit::Ex),
+        ("ch", Unit::Ch),
+        ("rem", Unit::Rem),
+        ("vw", Unit::Vw),
+        ("vh", Unit::Vh),
+        ("vmin", Unit::Vmin),
+        ("vmax", Unit::Vmax),
+    ];
+    for &(word, unit) in known.iter() {
+        if name.eq_ignore_ascii_case(word) {
+            return Ok((Length { number, unit }, end));
+        }
+    }
+    Err(SvgError::new(SvgErrorKind::UnknownUnit, start))
+}
+
+/// The lengths of a list, such as `stroke-dasharray` or the `x` of text. A mistake is the last thing that it gives.
+#[derive(Clone, Copy)]
+pub struct Lengths<'t> {
+    text: &'t str,
+    at: usize,
+    end: usize,
+}
+
+impl<'t> Lengths<'t> {
+    pub fn new(text: &'t str) -> Lengths<'t>
+        ensures ends { specs.span result.at result.end < specs.endless }
+    {
+        Lengths { text, at: 0, end: text.len() }
+    }
+
+    fn read(self) -> Result<Option<(Length, usize)>, SvgError> {
+        match scan::next_start(self.text.as_bytes(), self.at, self.at == 0)? {
+            Some(start) => Ok(Some(length_at(self.text, start)?)),
+            None => Ok(None),
+        }
+    }
+}
+
+impl<'t> Iterator for Lengths<'t> {
+    type Item = Result<Length, SvgError>;
+
+    ghost next_gives = { specs.Lifted specs.Gives_length };
+    ghost remaining = { specs.lengths_left };
+
+    fn next(&mut self) -> Option<Result<Length, SvgError>> {
+        if self.at >= self.end {
+            return None;
+        }
+        match self.read() {
+            Ok(Some((length, after))) => {
+                self.at = if after > self.at { after } else { self.end };
+                Some(Ok(length))
+            }
+            Ok(None) => {
+                self.at = self.end;
+                None
+            }
+            Err(error) => {
+                self.at = self.end;
+                Some(Err(error))
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AngleUnit {
+    /// A number alone, in degrees.
+    None,
+    Deg,
+    Grad,
+    Rad,
+    Turn,
+}
+
+/// An angle as it is written, such as in `orient`. The word `auto` is none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Angle {
+    number: f64,
+    unit: AngleUnit,
+}
+
+impl Angle {
+    /// Reads all of `text`: a number and its unit, in capitals or not, with white space around them or none.
+    pub fn parse(text: &str) -> Result<Angle, SvgError> {
+        let b = text.as_bytes();
+        let (number, start) = scan::number(text, scan::space(b, 0))?;
+        let end = unit_end(b, start);
+        let name = text.get(start..end).unwrap_or("");
+        let known: [(&str, AngleUnit); 5] =
+            [("", AngleUnit::None), ("deg", AngleUnit::Deg), ("grad", AngleUnit::Grad), ("rad", AngleUnit::Rad), ("turn", AngleUnit::Turn)];
+        for &(word, unit) in known.iter() {
+            if name.eq_ignore_ascii_case(word) {
+                scan::finish(b, end)?;
+                return Ok(Angle { number, unit });
+            }
+        }
+        Err(SvgError::new(SvgErrorKind::UnknownUnit, start))
+    }
+
+    pub fn number(self) -> f64 {
+        self.number
+    }
+
+    pub fn unit(self) -> AngleUnit {
+        self.unit
+    }
+
+    pub fn degrees(self) -> f64 {
+        let number = real(self.number);
+        held(match self.unit {
+            AngleUnit::None | AngleUnit::Deg => number,
+            AngleUnit::Grad => number * real(9.0) / real(10.0),
+            AngleUnit::Rad => number * real(180.0) / real(PI),
+            AngleUnit::Turn => number * real(360.0),
+        })
+    }
+}

@@ -875,6 +875,102 @@ fn farthest(from: Point, all: &[Step]) -> f64 {
     held(most)
 }
 
+/// The arc that path data ends with, and where it begins.
+#[partial]
+#[unconfined]
+fn last_arc(text: &str) -> (Point, Arc) {
+    let mut from = Point::new(0.0, 0.0);
+    let mut found = None;
+    for step in Steps::new(text) {
+        match step.ok().unwrap() {
+            Step::Arc(arc) => found = Some(arc),
+            other => from = other.end().unwrap(),
+        }
+    }
+    (from, found.unwrap())
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn an_arc_has_its_ellipse() {
+    // The arc, and its center, radii, start and sweep.
+    let cases = [
+        ("M0 0A10 10 0 0 1 20 0", (10.0, 0.0), (10.0, 10.0), 180.0, 180.0),
+        ("M0 0A10 10 0 0 0 20 0", (10.0, 0.0), (10.0, 10.0), 180.0, -180.0),
+        ("M0 0A10 10 0 0 1 10 10", (0.0, 10.0), (10.0, 10.0), -90.0, 90.0),
+        ("M0 0A10 10 0 1 1 10 10", (10.0, 0.0), (10.0, 10.0), 180.0, 270.0),
+        ("M0 0A10 10 0 1 0 10 10", (0.0, 10.0), (10.0, 10.0), -90.0, -270.0),
+        ("M0 0A10 10 0 0 0 10 10", (10.0, 0.0), (10.0, 10.0), 180.0, -90.0),
+        ("M5 5A20 10 0 0 1 25 15", (5.0, 15.0), (20.0, 10.0), -90.0, 90.0),
+        // Signs do not count, and radii that do not reach grow.
+        ("M0 0A-2 1 0 0 1 20 0", (10.0, 0.0), (10.0, 5.0), 180.0, 180.0),
+        ("M0 0A10 1 0 0 1 0 20", (0.0, 10.0), (100.0, 10.0), -90.0, 180.0),
+        // Turned: the first radius points down.
+        ("M0 0A20 10 90 0 1 10 20", (0.0, 20.0), (20.0, 10.0), 180.0, 90.0),
+    ];
+    for &(path, center, radii, start, sweep) in cases.iter() {
+        let (from, arc) = last_arc(path);
+        let e = arc.ellipse(from).unwrap();
+        let within = 0.000000001;
+        assert!(are_near(e.center(), Point::new(center.0, center.1), within) && are_near(e.radii(), Point::new(radii.0, radii.1), within), "{path}");
+        assert!((near(e.start(), start, within) || near(e.start(), held(real(start) - real(360.0)), within)) && near(e.sweep(), sweep, within) && e.rotation() == arc.rotation(), "{path}");
+    }
+    // A quarter turn on from the start of the turned one.
+    let (from, arc) = last_arc("M0 0A20 10 90 0 1 10 20");
+    assert!(are_near(arc.ellipse(from).unwrap().at(-90.0), Point::new(10.0, 20.0), 0.000000001));
+    // Where nothing or a line is drawn, there is none.
+    for &path in ["M5 5A10 10 0 1 1 5 5", "M5 5A0 10 0 1 1 9 5", "M5 5A10 0 0 1 1 9 5", "M0 0A1e20 1e20 0 0 1 1 0"].iter() {
+        let (from, arc) = last_arc(path);
+        assert!(arc.ellipse(from).is_none() && arc.curves(from).len() <= 1, "{path}");
+        assert!((arc.curves(from).len() == 0) == (from == arc.to()), "{path}");
+    }
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn an_ellipse_goes_from_one_end_to_the_other() {
+    let ends = ["1 0", "0 1", "3 4", "-2 5", "-7 -1", "1e-9 0", "1e-20 1e-20", "0 -1e-160", "1e-300 0", "5e-324 0", "1e9 1", "1e160 -1e150", "1e300 1e300", "0 1e308"];
+    let radii = ["1 1", "10 10", "30 7 ", "7 30", "-4 5", "1e-160 1", "1 1e-160", "1e-300 2e-300", "1e160 1e160", "1e160 1", "1e307 1e306"];
+    let mut count: usize = 0;
+    let mut stopped: usize = 0;
+    for from in ["0 0", "2 -3", "-1e308 0"].iter() {
+        for to in ends.iter() {
+            for size in radii.iter() {
+                for turn in ["0", "90", "33", "-400"].iter() {
+                    for flags in ["0 0", "0 1", "1 0", "1 1"].iter() {
+                        let path = format!("M{from}A{size} {turn} {flags} {to}");
+                        let (from, arc) = last_arc(path.as_str());
+                        let Some(e) = arc.ellipse(from) else {
+                            assert!(from == arc.to() || !arc.is_large(), "{path}");
+                            continue;
+                        };
+                        if e.radii().x() == f64::MAX || e.radii().y() == f64::MAX {
+                            // It would have to be larger than any f64.
+                            stopped = stopped.saturating_add(1);
+                            continue;
+                        }
+                        count = count.saturating_add(1);
+                        // What rounding may do: a small part of the size, and of the places themselves.
+                        let size = real(e.radii().x()).max(real(e.radii().y())).max(real(from.x()).abs()).max(real(e.center().x()).abs()).max(real(e.center().y()).abs());
+                        let within = held(size * real(0.0000000001));
+                        assert!(are_near(e.at(e.start()), from, within), "{path}: start");
+                        assert!(are_near(e.at(held(real(e.start()) + real(e.sweep()))), arc.to(), within), "{path}: end");
+                        assert!((e.sweep() > 0.0) == arc.is_sweep(), "{path}");
+                        let turn = e.sweep().abs();
+                        assert!(if arc.is_large() { turn >= 180.0 && turn <= 360.0 } else { turn > 0.0 && turn <= 180.0 }, "{path}");
+                        // The curves are of this ellipse.
+                        let last = arc.curves(from);
+                        assert!(last.len() >= 1 && cubic(last[last.len().saturating_sub(1)]).2 == arc.to(), "{path}");
+                    }
+                }
+            }
+        }
+    }
+    assert!(count == 5582 && stopped == 1200);
+}
+
 #[test]
 #[partial]
 #[unconfined]

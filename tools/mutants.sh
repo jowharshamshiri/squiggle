@@ -156,10 +156,10 @@ mutant line-ends-curve steps_are_absolute path.rt '(Step::Line(to), to, start, t
             }
             Shape::Horizontal'
 mutant arc-nothing arcs_are_corrected_as_the_standard_says arc.rt 'if from == self.to {' 'if false {'
-mutant arc-line arcs_are_corrected_as_the_standard_says arc.rt 'if rx == real(0.0) || ry == real(0.0) {' 'if rx == real(0.0) {'
-mutant arc-sign arcs_are_corrected_as_the_standard_says arc.rt '        let (rx, ry) = (real(self.rx).abs(), real(self.ry).abs());
-        if rx == real(0.0)' '        let (rx, ry) = (real(self.rx), real(self.ry));
-        if rx == real(0.0)'
+mutant arc-line arcs_are_corrected_as_the_standard_says arc.rt ' || rx == real(0.0) || ry == real(0.0) {' ' || rx == real(0.0) {'
+mutant arc-sign arcs_are_corrected_as_the_standard_says arc.rt '(real(self.rx).abs(), real(self.ry).abs());
+        if from' '(real(self.rx), real(self.ry));
+        if from'
 mutant arc-grows arcs_are_corrected_as_the_standard_says arc.rt 'if h > one { (grown(thin_x), grown(thin_y), one) }' 'if h > one { (rx, ry, one) }'
 mutant arc-direction arcs_keep_their_shape_at_any_size arc.rt 'let (u, v) = (u / most, v / most);
         let size = (u * u + v * v).sqrt();' 'let size = (u * u + v * v).sqrt() / most;
@@ -174,7 +174,15 @@ mutant arc-large arcs_become_curves arc.rt 'if self.is_large { two * real(PI) - 
 mutant arc-sweep arcs_become_curves arc.rt 'if self.is_sweep { turn } else { -turn }' 'turn'
 mutant arc-rotation curves_lie_on_the_ellipse arc.rt 'held(c * a - s * b)' 'held(c * a + s * b)'
 mutant arc-pull curves_lie_on_the_ellipse arc.rt 'real(4.0) / real(3.0)' 'real(3.0) / real(3.0)'
-mutant arc-parts curves_lie_on_the_ellipse arc.rt '} else if turn <= quarter * two {' '} else if turn <= quarter * real(2.5) {'
+mutant arc-parts curves_lie_on_the_ellipse arc.rt '} else if turn <= quarter * real(2.0) {' '} else if turn <= quarter * real(2.5) {'
+mutant ellipse-nothing an_arc_has_its_ellipse arc.rt 'if from == self.to || rx' 'if rx'
+mutant ellipse-radii an_arc_has_its_ellipse arc.rt 'let radii = Point::new(held(rx), held(ry));' 'let radii = Point::new(self.rx, self.ry);'
+mutant ellipse-center an_arc_has_its_ellipse arc.rt 'center: middle.moved(circle.way(cu, cv))' 'center: middle'
+mutant ellipse-middle an_arc_has_its_ellipse arc.rt 'center: middle.moved(circle.way(cu, cv))' 'center: circle.way(cu, cv)'
+mutant ellipse-start an_arc_has_its_ellipse arc.rt 'held(h * v - cv).atan2(held(h * u - cu))' 'held(h * v - cv).atan2(held(h * u + cu))'
+mutant ellipse-rotation an_arc_has_its_ellipse arc.rt 'radii, rotation: self.rotation, start' 'radii, rotation: 0.0, start'
+mutant ellipse-at an_arc_has_its_ellipse arc.rt 'self.center.moved(self.way(real(c), real(s)))' 'self.center.moved(self.way(real(s), real(c)))'
+mutant ellipse-degrees an_arc_has_its_ellipse arc.rt 'held(real(radians) * real(180.0) / real(PI))' 'held(real(radians) * real(200.0) / real(PI))'
 mutant mapped-mirror arcs_are_mapped arc.rt 'if area < zero { !self.is_sweep }' 'if false { !self.is_sweep }'
 mutant mapped-short arcs_are_mapped arc.rt 'area.abs() * x * y / long' 'area.abs() * x * y'
 mutant mapped-rotation arcs_are_mapped arc.rt 'real(90.0) / real(PI)' 'real(180.0) / real(PI)'

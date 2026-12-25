@@ -20,7 +20,7 @@ mod scan;
 mod tests;
 mod write;
 
-pub use arc::Arc;
+pub use arc::{Arc, Ellipse};
 pub use error::{SvgError, SvgErrorKind};
 pub use fit::{Align, Fit, ViewBox};
 pub use length::{Angle, AngleUnit, Length, Lengths, Unit};

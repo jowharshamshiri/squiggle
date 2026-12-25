@@ -46,6 +46,16 @@ let matrix = Matrix::parse("translate(10 20) rotate(45)")?;
 let fit = Fit::parse("xMidYMid slice").unwrap_or(Fit::default());
 let matrix = fit.matrix(&ViewBox::parse("0 0 100 50")?, 210.0, 297.0);
 
+// An arc in pieces of 5 degrees, as exact as an f64 is.
+if let Some(ellipse) = arc.ellipse(from) {
+    let mut turned = 5.0;
+    while turned < ellipse.sweep().abs() {
+        line_to(ellipse.at(ellipse.start() + turned * ellipse.sweep().signum()));
+        turned += 5.0;
+    }
+}
+line_to(arc.to());                                               // also where there is no ellipse: then the arc is a line, or nothing
+
 // "at byte 7: a number is missing"
 if let Some(Err(error)) = Steps::new("M1 1L15. 20").last() { println!("at byte {}: {error}", error.at()); }
 ```
@@ -67,7 +77,11 @@ pub enum Shape {
 }
 
 pub struct Arc;               // Copy. new(radii, rotation, is_large, is_sweep, to), radii(), rotation(), is_large(), is_sweep(), to()
-impl Arc { pub fn curves(self, from: Point) -> Vec<Step>;    pub fn mapped(self, matrix: &Matrix) -> Step; }
+impl Arc {
+    pub fn ellipse(self, from: Point) -> Option<Ellipse>;    pub fn curves(self, from: Point) -> Vec<Step>;
+    pub fn mapped(self, matrix: &Matrix) -> Step;
+}
+pub struct Ellipse;           // Copy. center(), radii(), rotation(), start(), sweep(), at(degrees) -> Point
 
 pub struct PathWriter;        // new(), text() -> &str, finish() -> String
 impl PathWriter {
@@ -106,17 +120,18 @@ pub struct WriteError;        // Copy. Display, std::error::Error
 - **After a `Close`** the path stands where its subpath began, and a step that is no `Move` begins the next subpath there.
 - **One thing is read that the grammar refuses:** a comma behind the last number of a command, as in `M1 1,L2 2` or `M1 1,`. Chromium and WebKit read it too, and Firefox does not. squiggle never writes it.
 
-**Arcs** stay as they are written in `Steps` and `Segments`, wrong numbers and all. The standard's corrections are made by `curves` and `mapped`:
+**Arcs** stay as they are written in `Steps` and `Segments`, wrong numbers and all. The standard's corrections are made by `ellipse`, `curves` and `mapped`. **`ellipse(from)`** gives the ellipse that the arc from `from` runs on: its center, the corrected radii, the rotation, and the angles
+where the arc starts and how far it goes, all in degrees. Use it to draw or measure an arc to any precision; `curves` is made from it.
 
-| An arc | `curves(from)` | `mapped(matrix)` |
-|---|---|---|
-| In general | One to four cubic curves, each a quarter turn or less, that stray from the ellipse by at most 0.03% of the larger radius | An arc again: radii, rotation and direction are computed anew. A matrix that only moves changes none of them |
-| With a radius below 0 | As if it were above | The same |
-| With radii too small to reach its end | They grow in proportion until they do | They stay too small, in proportion |
-| With a radius of 0 | A line | A line. If the matrix only moves, the arc as it is, but for its end |
-| To where it begins | Nothing | An arc to where it begins |
-| Through a matrix that mirrors | | It runs the other way around |
-| Through a matrix that flattens the plane, as `scale(1 0)` | | **A line to its end.** What lay beyond its ends is lost: to keep it, map its `curves` |
+| An arc | `ellipse(from)` | `curves(from)` | `mapped(matrix)` |
+|---|---|---|---|
+| In general | Center, radii and angles | One to four cubic curves, each a quarter turn or less, that stray from the ellipse by at most 0.03% of the larger radius | An arc again: radii, rotation and direction are computed anew. A matrix that only moves changes none of them |
+| With a radius below 0 | As if it were above | As if it were above | The same |
+| With radii too small to reach its end | They grow in proportion until they do | They grow in proportion until they do | They stay too small, in proportion |
+| With a radius of 0, or so flat that no `f64` tells it from a line | None | A line | With a radius of 0 a line, else an arc. If the matrix only moves, the arc as it is, but for its end |
+| To where it begins, `from == arc.to()` | None | Nothing | An arc to where it begins |
+| Through a matrix that mirrors | | | It runs the other way around |
+| Through a matrix that flattens the plane, as `scale(1 0)` | | | **A line to its end.** What lay beyond its ends is lost: to keep it, map its `curves` |
 
 ## Writing
 
@@ -140,7 +155,7 @@ pub struct WriteError;        // Copy. Display, std::error::Error
 ## Numbers
 
 A number is the nearest `f64`, which keeps 15 digits. **None is infinite:** a number beyond the largest `f64` becomes that, in what is read, what is computed and what you give. A NaN becomes 0. `Point::new`, `Matrix::new`, `ViewBox::new` and `Arc::new` see to it, so no later function
-meets one. An enum's own numbers, as in `Transform::SkewX(x)`, are checked by `matrix`.
+meets one. An arc whose radii differ by a factor beyond 10³⁰⁸ loses the smaller one, and one whose radius would have to grow beyond the largest `f64` has an `ellipse` that misses its ends. An enum's own numbers, as in `Transform::SkewX(x)`, are checked by `matrix`.
 
 `rotate` is exact at each multiple of 90 degrees. `skewX(90)` is large and not infinite.
 
@@ -181,10 +196,10 @@ meets one. An enum's own numbers, as in `Transform::SkewX(x)`, are checked by `m
   paths, animation, the DOM and what is drawn are left out, so this is no claim to pass those test suites.
 - That every number is finite: with matrices of the largest numbers, a rotation by 10³⁰⁸ and products of a thousand scales.
 - That what is written reads back the same to the last bit, for random steps with random and with hard numbers.
-- That curves lie on their ellipse, and that an arc's curves, mapped, are those of the mapped arc.
+- That an arc's ellipse goes from one of its ends to the other, for sizes from 5 · 10⁻³²⁴ to 10³⁰⁸, that curves lie on it, and that an arc's curves, mapped, are those of the mapped arc.
 - That time grows as said above.
 
-`tools/mutants.sh` breaks squiggle in 105 places, one at a time, and a test fails for each.
+`tools/mutants.sh` breaks squiggle in 113 places, one at a time, and a test fails for each.
 
 Rattle is experimental research software: a proof is checked by that toolchain, under the assumptions that the toolchain's proof report
 states. A program built with proofs off has only the tests.

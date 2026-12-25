@@ -5,8 +5,64 @@
 
 use crate::matrix::Matrix;
 use crate::path::Step;
-use crate::real::{PI, Point, Real, held, real, sin_cos};
+use crate::real::{PI, Point, Real, held, radians, real, sin_cos};
 use std::vec::Vec;
+
+/// The part of an ellipse that an arc is. Its angles are in degrees and count from the first radius towards the second, as on the circle that the
+/// ellipse is when both radii are 1.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Ellipse {
+    center: Point,
+    radii: Point,
+    rotation: f64,
+    start: f64,
+    sweep: f64,
+}
+
+impl Ellipse {
+    pub fn center(self) -> Point {
+        self.center
+    }
+
+    /// The radii, without a sign and large enough to reach both ends.
+    pub fn radii(self) -> Point {
+        self.radii
+    }
+
+    /// The angle from the x axis to the first radius, as it is written.
+    pub fn rotation(self) -> f64 {
+        self.rotation
+    }
+
+    /// The angle of the place where it begins, from -180 to 180. These two are the same place, and rounding may give either.
+    pub fn start(self) -> f64 {
+        self.start
+    }
+
+    /// How far it goes from there: up to 360, and below 0 if it runs from the second radius towards the first.
+    pub fn sweep(self) -> f64 {
+        self.sweep
+    }
+
+    /// The point of the ellipse at an angle. At `start()` and at `start() + sweep()` those are the arc's ends, but for rounding, which grows
+    /// with the radii. A radius that would have to grow beyond the largest `f64` stops there, and then they are not.
+    pub fn at(self, degrees: f64) -> Point {
+        let (s, c) = sin_cos(held(real(degrees)));
+        self.center.moved(self.way(real(c), real(s)))
+    }
+
+    /// The way that `x` and `y` along the radii of the circle are on the ellipse.
+    fn way(self, x: Real, y: Real) -> Point {
+        let (s, c) = sin_cos(self.rotation);
+        let (s, c) = (real(s), real(c));
+        let (a, b) = (real(held(x * real(self.radii.x()))), real(held(y * real(self.radii.y()))));
+        Point::new(held(c * a - s * b), held(s * a + c * b))
+    }
+}
+
+fn degrees(radians: f64) -> f64 {
+    held(real(radians) * real(180.0) / real(PI))
+}
 
 /// An arc as it is written. It begins where the path stands, which it does not know.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -25,7 +81,7 @@ impl Arc {
         Arc { rx: radii.x(), ry: radii.y(), rotation: held(real(rotation)), is_large, is_sweep, to }
     }
 
-    /// The radii as they are written: they may be below 0, or too small to reach the end. `curves` sees to both, as the standard says.
+    /// The radii as they are written: they may be below 0, or too small to reach the end. `ellipse` and `curves` see to both, as the standard says.
     pub fn radii(self) -> Point {
         Point::new(self.rx, self.ry)
     }
@@ -52,18 +108,13 @@ impl Arc {
         Arc { to, ..self }
     }
 
-    /// The arc from `from` as cubic curves, at most four, each a quarter turn or less. They stray from the ellipse by at most 0.03% of its larger
-    /// radius. As the standard says (SVG 2 §9.5.1), radii count without their sign and grow until they reach the end, a radius of 0 makes a line,
-    /// and an arc to where it begins is nothing.
-    pub fn curves(self, from: Point) -> Vec<Step> {
-        let mut out: Vec<Step> = Vec::new();
-        if from == self.to {
-            return out;
-        }
+    /// The part of an ellipse that the arc from `from` is, for a caller that draws or measures it exactly. It is corrected as the standard says
+    /// (SVG 2 §9.5.1): radii count without their sign, and grow until they reach the end. None where no ellipse is left: with a radius of 0, or
+    /// so flat that no f64 tells it from a line, it is a line to its end, and one to where it begins, `from == self.to()`, is nothing.
+    pub fn ellipse(self, from: Point) -> Option<Ellipse> {
         let (rx, ry) = (real(self.rx).abs(), real(self.ry).abs());
-        if rx == real(0.0) || ry == real(0.0) {
-            out.push(Step::Line(self.to));
-            return out;
+        if from == self.to || rx == real(0.0) || ry == real(0.0) {
+            return None;
         }
         let (one, two) = (real(1.0), real(2.0));
         let (s, c) = sin_cos(self.rotation);
@@ -88,55 +139,58 @@ impl Arc {
         let grown = |thin: Real| real(held(thin * most * size * rest * reach));
         let (rx, ry, h) = if h > one { (grown(thin_x), grown(thin_y), one) } else { (rx, ry, h) };
         if h < real(1e-15) && !self.is_large {
-            // It strays from a line by less than an f64 tells.
-            out.push(Step::Line(self.to));
-            return out;
+            return None;
         }
         // How far the center is from the middle of the way, square to it.
         let off = ((one - h) * (one + h)).sqrt();
         let side = if self.is_large == self.is_sweep { -off } else { off };
         let (cu, cv) = (side * v, -(side * u));
-        let begin = (h * u - cu, h * v - cv);
-        let end = (-(h * u) - cu, -(h * v) - cv);
-        // The turn from one to the other: its half has the sine h.
+        // The turn from one end to the other: its half has the sine h.
         let short = two * real(held(h).atan2(held(off)));
         let turn = if self.is_large { two * real(PI) - short } else { short };
-        let quarter = real(PI) / two * real(1.000000001);
+        let radii = Point::new(held(rx), held(ry));
+        let start = degrees(held(h * v - cv).atan2(held(h * u - cu)));
+        let circle = Ellipse { center: Point::new(0.0, 0.0), radii, rotation: self.rotation, start, sweep: degrees(held(if self.is_sweep { turn } else { -turn })) };
+        let middle = Point::new(held(x0 / two + x1 / two), held(y0 / two + y1 / two));
+        Some(Ellipse { center: middle.moved(circle.way(cu, cv)), ..circle })
+    }
+
+    /// The arc from `from` as cubic curves, at most four, each a quarter turn or less. They stray from its `ellipse` by at most 0.03% of the
+    /// larger radius. Where there is none, an arc to where it begins is nothing, and any other a line.
+    pub fn curves(self, from: Point) -> Vec<Step> {
+        let mut out: Vec<Step> = Vec::new();
+        if from == self.to {
+            return out;
+        }
+        let Some(ellipse) = self.ellipse(from) else {
+            out.push(Step::Line(self.to));
+            return out;
+        };
+        let turn = real(ellipse.sweep).abs();
+        let quarter = real(90.0000001);
         let (count, parts): (u32, f64) = if turn <= quarter {
             (1, 1.0)
-        } else if turn <= quarter * two {
+        } else if turn <= quarter * real(2.0) {
             (2, 2.0)
         } else if turn <= quarter * real(3.0) {
             (3, 3.0)
         } else {
             (4, 4.0)
         };
-        let part = (if self.is_sweep { turn } else { -turn }) / real(parts);
-        let pull = real(held(part / real(4.0)).tan()) * real(4.0) / real(3.0);
-        // From the circle back to the ellipse.
-        let way = |p: (Real, Real)| {
-            let (a, b) = (p.0 * rx, p.1 * ry);
-            Point::new(held(c * a - s * b), held(s * a + c * b))
+        let part = real(ellipse.sweep) / real(parts);
+        let pull = real(radians(held(part / real(4.0))).tan()) * real(4.0) / real(3.0);
+        // A curve leaves and arrives along the ellipse: where the circle is left at an angle, that is square to its radius.
+        let along = |angle: Real| {
+            let (s, c) = sin_cos(held(angle));
+            ellipse.way(-(real(s) * pull), real(c) * pull)
         };
-        let middle = Point::new(held(x0 / two + x1 / two), held(y0 / two + y1 / two));
-        let center = middle.moved(way((cu, cv)));
-        let (mut at, mut here) = (begin, from);
-        let mut done = real(0.0);
+        let (mut angle, mut here) = (real(ellipse.start), from);
         for k in 1..count + 1 {
-            done = done + real(1.0);
-            let (next, there) = if k == count {
-                (end, self.to)
-            } else {
-                let (sine, cosine) = held(part * done).sin_cos();
-                let (sine, cosine) = (real(sine), real(cosine));
-                let turned = (begin.0 * cosine - begin.1 * sine, begin.0 * sine + begin.1 * cosine);
-                (turned, center.moved(way(turned)))
-            };
-            // A curve leaves and arrives along the circle, square to its radius.
-            let first = here.moved(way((-(at.1 * pull), at.0 * pull)));
-            let second = there.moved(way((next.1 * pull, -(next.0 * pull))));
-            out.push(Step::Cubic(first, second, there));
-            at = next;
+            let next = angle + part;
+            let there = if k == count { self.to } else { ellipse.at(held(next)) };
+            let back = along(next);
+            out.push(Step::Cubic(here.moved(along(angle)), there.moved(Point::new(held(-real(back.x())), held(-real(back.y())))), there));
+            angle = next;
             here = there;
         }
         out

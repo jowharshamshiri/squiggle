@@ -113,7 +113,7 @@ pub struct WriteError;        // Copy. Display, std::error::Error
 | In general | One to four cubic curves, each a quarter turn or less, that stray from the ellipse by at most 0.03% of the larger radius | An arc again: radii, rotation and direction are computed anew. A matrix that only moves changes none of them |
 | With a radius below 0 | As if it were above | The same |
 | With radii too small to reach its end | They grow in proportion until they do | They stay too small, in proportion |
-| With a radius of 0 | A line | A line |
+| With a radius of 0 | A line | A line. If the matrix only moves, the arc as it is, but for its end |
 | To where it begins | Nothing | An arc to where it begins |
 | Through a matrix that mirrors | | It runs the other way around |
 | Through a matrix that flattens the plane, as `scale(1 0)` | | **A line to its end.** What lay beyond its ends is lost: to keep it, map its `curves` |
@@ -178,13 +178,13 @@ meets one. An enum's own numbers, as in `Transform::SkewX(x)`, are checked by `m
 
 - That values and mistakes are those of the standard. `conformance/` reads the attributes of published cases, 905 in all: those of [web-platform-tests](https://github.com/web-platform-tests/wpt) at `6b199f22` on reading paths and points, those of the W3C's SVG 1.1 test suite in it on paths,
   polygons, transforms and `viewBox`, and those of [resvg](https://github.com/linebender/resvg) at `41e156d1` on paths, polygons and transforms. The cases are pages and pictures for a browser, so only the texts are theirs: what each should give was worked out by a second reader. Lengths of
-  paths, animation, the DOM and what is drawn are left out.
+  paths, animation, the DOM and what is drawn are left out, so this is no claim to pass those test suites.
 - That every number is finite: with matrices of the largest numbers, a rotation by 10³⁰⁸ and products of a thousand scales.
 - That what is written reads back the same to the last bit, for random steps with random and with hard numbers.
 - That curves lie on their ellipse, and that an arc's curves, mapped, are those of the mapped arc.
 - That time grows as said above.
 
-`tools/mutants.sh` breaks squiggle in 100 places, one at a time, and a test fails for each.
+`tools/mutants.sh` breaks squiggle in 105 places, one at a time, and a test fails for each.
 
 Rattle is experimental research software: a proof is checked by that toolchain, under the assumptions that the toolchain's proof report
 states. A program built with proofs off has only the tests.
@@ -207,4 +207,4 @@ states. A program built with proofs off has only the tests.
 
 ## Licence
 
-Apache-2.0. The can has nothing else in it. In the repository, `conformance/wpt` is under the 3-Clause BSD License and `conformance/resvg` under Apache-2.0; both have their licences beside them.
+Apache-2.0. The can has nothing else in it. In the repository, `conformance/wpt` is under the 3-Clause BSD License, its folder `import` under the W3C's own, and `conformance/resvg` is under Apache-2.0; the licences are beside them.

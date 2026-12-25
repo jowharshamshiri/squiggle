@@ -60,49 +60,46 @@ impl Arc {
         if from == self.to {
             return out;
         }
-        let (mut rx, mut ry) = (real(self.rx).abs(), real(self.ry).abs());
+        let (rx, ry) = (real(self.rx).abs(), real(self.ry).abs());
         if rx == real(0.0) || ry == real(0.0) {
             out.push(Step::Line(self.to));
             return out;
         }
-        let two = real(2.0);
+        let (one, two) = (real(1.0), real(2.0));
         let (s, c) = sin_cos(self.rotation);
         let (s, c) = (real(s), real(c));
-        // Half the way back from the end, seen along the ellipse's axes.
-        let (hx, hy) = (real(from.x()) / two - real(self.to.x()) / two, real(from.y()) / two - real(self.to.y()) / two);
-        let (x, y) = (c * hx + s * hy, c * hy - s * hx);
-        // Radii far too small are first made as large as that, so that no square below is infinite.
-        let (longest, reach) = (rx.max(ry), x.abs().max(y.abs()));
-        if longest < reach {
-            rx = rx / longest * reach;
-            ry = ry / longest * reach;
-        }
-        // From here on the ellipse is a circle of radius 1.
-        let (mut u, mut v) = (x / rx, y / ry);
-        let mut size = u * u + v * v;
-        if size > real(1.0) {
-            let growth = size.sqrt();
-            rx = rx * growth;
-            ry = ry * growth;
-            u = u / growth;
-            v = v / growth;
-            size = real(1.0);
-        }
-        if size < real(1e-30) && !self.is_large {
+        // The way back from the end, seen along the ellipse's axes. Far apart, it is halved, so that it is not infinite.
+        let (x0, y0, x1, y1) = (real(from.x()), real(from.y()), real(self.to.x()), real(self.to.y()));
+        let farthest = x0.abs().max(y0.abs()).max(x1.abs().max(y1.abs()));
+        let (share, rest) = if farthest > real(1e300) { (two, one) } else { (one, real(0.5)) };
+        let (wx, wy) = (x0 / share - x1 / share, y0 / share - y1 / share);
+        let (x, y) = (c * wx + s * wy, c * wy - s * wx);
+        // Where the ellipse is a circle of radius 1, half of that way has a direction (u, v) and a length h. They are kept apart, and lengths are
+        // taken as parts of the largest, since squares of what is very small or large would be 0 or infinite.
+        let (reach, longest) = (x.abs().max(y.abs()), rx.max(ry));
+        let (thin_x, thin_y) = (rx / longest, ry / longest);
+        let (u, v) = (real(held(x / reach / thin_x)), real(held(y / reach / thin_y)));
+        let most = u.abs().max(v.abs());
+        let (u, v) = (u / most, v / most);
+        let size = (u * u + v * v).sqrt();
+        let (u, v) = (u / size, v / size);
+        let h = reach / longest * rest * most * size;
+        // Radii that do not reach grow until h is 1.
+        let grown = |thin: Real| real(held(thin * most * size * rest * reach));
+        let (rx, ry, h) = if h > one { (grown(thin_x), grown(thin_y), one) } else { (rx, ry, h) };
+        if h < real(1e-15) && !self.is_large {
             // It strays from a line by less than an f64 tells.
             out.push(Step::Line(self.to));
             return out;
         }
-        size = size.max(real(1e-300));
-        let mut off = ((real(1.0) - size) / size).sqrt();
-        if self.is_large == self.is_sweep {
-            off = -off;
-        }
-        let (cu, cv) = (off * v, -(off * u));
-        let begin = (u - cu, v - cv);
-        let end = (-u - cu, -v - cv);
-        // The turn from one to the other: its half has the sine √size.
-        let short = two * real(held(size.sqrt()).atan2(held((real(1.0) - size).sqrt())));
+        // How far the center is from the middle of the way, square to it.
+        let off = ((one - h) * (one + h)).sqrt();
+        let side = if self.is_large == self.is_sweep { -off } else { off };
+        let (cu, cv) = (side * v, -(side * u));
+        let begin = (h * u - cu, h * v - cv);
+        let end = (-(h * u) - cu, -(h * v) - cv);
+        // The turn from one to the other: its half has the sine h.
+        let short = two * real(held(h).atan2(held(off)));
         let turn = if self.is_large { two * real(PI) - short } else { short };
         let quarter = real(PI) / two * real(1.000000001);
         let (count, parts): (u32, f64) = if turn <= quarter {
@@ -121,7 +118,7 @@ impl Arc {
             let (a, b) = (p.0 * rx, p.1 * ry);
             Point::new(held(c * a - s * b), held(s * a + c * b))
         };
-        let middle = Point::new(held(real(from.x()) / two + real(self.to.x()) / two), held(real(from.y()) / two + real(self.to.y()) / two));
+        let middle = Point::new(held(x0 / two + x1 / two), held(y0 / two + y1 / two));
         let center = middle.moved(way((cu, cv)));
         let (mut at, mut here) = (begin, from);
         let mut done = real(0.0);

@@ -7,5 +7,6 @@ https://drafts.csswg.org/css-transforms-1/, as it is in https://github.com/w3c/c
 fbcb8f4a4c3f7dbd37fece6253854d61ec59d34a. It has none of that text in it.
 
 In the repository, and not in the can: conformance/wpt is by the web-platform-tests contributors, under the 3-Clause
-BSD License, and conformance/resvg is by the resvg authors, under the Apache License 2.0. Their licences are beside
+BSD License; its folder import is of the SVG 1.1 Second Edition Test Suite, Copyright 2008, 2009 World Wide Web
+Consortium, under the W3C 3-clause BSD License; and conformance/resvg is by the resvg authors, under the Apache License 2.0. Their licences are beside
 them.

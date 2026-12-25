@@ -863,6 +863,50 @@ fn arcs_are_corrected_as_the_standard_says() {
     assert_eq!(steps("M0 0A-1 2 400 0 1 20 0").as_str(), "M0,0 A(-1,2 400 0 1) 20,0");
 }
 
+/// How far the farthest point of the curves is from where they begin, along one axis or the other.
+#[partial]
+#[unconfined]
+fn farthest(from: Point, all: &[Step]) -> f64 {
+    let mut most = real(0.0);
+    for &step in all.iter() {
+        let end = cubic(step).2;
+        most = most.max((real(end.x()) - real(from.x())).abs()).max((real(end.y()) - real(from.y())).abs());
+    }
+    held(most)
+}
+
+#[test]
+#[partial]
+#[unconfined]
+fn arcs_keep_their_shape_at_any_size() {
+    // Radii of very different size grow in proportion too: here to 1 and 1e160.
+    let (_, tall) = curves("M0 0A1e-160 1 0 0 1 2 0");
+    assert!(tall.len() == 2);
+    let top = cubic(tall[0]).2;
+    assert!(near(top.x(), 1.0, 0.000001) && top.y() < -9.99999e159 && top.y() > -1.00001e160);
+    let (_, wide) = curves("M0 0A1 1e-160 0 0 1 0 2");
+    assert!(wide.len() == 2);
+    let side = cubic(wide[0]).2;
+    assert!(near(side.y(), 1.0, 0.000001) && side.x() > 9.99999e159 && side.x() < 1.00001e160);
+    // The long way between ends that are very near is a whole circle, whose far side is 2 away, whatever lies between.
+    for &path in ["M0 0A1 1 0 1 1 1e-160 0", "M0 0A1 1 0 1 0 0 1e-300", "M0 0A1 1 0 1 1 5e-324 0", "M0 0A1 1 90 1 1 -1e-20 0", "M0 0A1 1 0 1 1 0 1e-9"].iter() {
+        let (from, round) = curves(path);
+        assert!(round.len() == 4, "{path}");
+        assert!(near(farthest(from, round.as_slice()), 2.0, 0.000001), "{path}");
+    }
+    // The size of a whole drawing changes nothing.
+    for &path in ["M0 0A3e200 2e200 20 1 1 1e200 1e200", "M0 0A3e-200 2e-200 20 1 1 1e-200 1e-200", "M0 0A3 2 20 1 1 1 1"].iter() {
+        let (from, all) = curves(path);
+        assert!(all.len() == 4, "{path}");
+        let share = real(farthest(from, all.as_slice())) / real(cubic(all[3]).2.x());
+        assert!(near(held(share), 4.788577211, 0.000001), "{path}");
+    }
+    // Far apart, and with the least radii that there are.
+    let (_, far) = curves("M-1.5e308 0A1 1 0 0 1 1.5e308 0");
+    assert!(far.len() == 2);
+    assert!(cubic(far[0]).2.y() < -1.4e308 && cubic(far[0]).2.x() < 1e300 && cubic(far[0]).2.x() > -1e300);
+}
+
 #[test]
 #[partial]
 #[unconfined]
@@ -885,6 +929,8 @@ fn extreme_arcs_stay_finite() {
             assert!(p.x().is_finite() && p.y().is_finite() && from.x().is_finite());
         }
     }
+    // One that strays from a line by less than an f64 tells is a line.
+    assert!(curves("M0 0A1e20 1e20 0 0 1 1 0").1 == [Step::Line(Point::new(1.0, 0.0))]);
     // An arc of a huge circle is a line for the eye.
     let (_, flat) = curves("M0 0A1e12 1e12 0 0 1 1 0");
     assert!(flat.len() == 1 && are_near(cubic(flat[0]).0, Point::new(0.3333333333333333, 0.0), 0.000001));

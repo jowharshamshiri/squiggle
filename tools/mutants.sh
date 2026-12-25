@@ -157,9 +157,18 @@ mutant line-ends-curve steps_are_absolute path.rt '(Step::Line(to), to, start, t
             Shape::Horizontal'
 mutant arc-nothing arcs_are_corrected_as_the_standard_says arc.rt 'if from == self.to {' 'if false {'
 mutant arc-line arcs_are_corrected_as_the_standard_says arc.rt 'if rx == real(0.0) || ry == real(0.0) {' 'if rx == real(0.0) {'
-mutant arc-sign arcs_are_corrected_as_the_standard_says arc.rt 'let (mut rx, mut ry) = (real(self.rx).abs(), real(self.ry).abs());' 'let (mut rx, mut ry) = (real(self.rx), real(self.ry));'
-mutant arc-grows arcs_are_corrected_as_the_standard_says arc.rt 'if size > real(1.0) {' 'if false {'
-mutant arc-tiny arcs_are_corrected_as_the_standard_says arc.rt 'if longest < reach {' 'if false {'
+mutant arc-sign arcs_are_corrected_as_the_standard_says arc.rt '        let (rx, ry) = (real(self.rx).abs(), real(self.ry).abs());
+        if rx == real(0.0)' '        let (rx, ry) = (real(self.rx), real(self.ry));
+        if rx == real(0.0)'
+mutant arc-grows arcs_are_corrected_as_the_standard_says arc.rt 'if h > one { (grown(thin_x), grown(thin_y), one) }' 'if h > one { (rx, ry, one) }'
+mutant arc-direction arcs_keep_their_shape_at_any_size arc.rt 'let (u, v) = (u / most, v / most);
+        let size = (u * u + v * v).sqrt();' 'let size = (u * u + v * v).sqrt() / most;
+        let (u, v) = (u / most, v / most);'
+mutant arc-near arcs_keep_their_shape_at_any_size arc.rt 'real(held(x / reach / thin_x))' 'real(held(x * x / (reach * reach) / thin_x))'
+mutant arc-reach arcs_keep_their_shape_at_any_size arc.rt 'let h = reach / longest * rest * most * size;' 'let h = (reach * reach).sqrt() / longest * rest * most * size;'
+mutant arc-far arcs_keep_their_shape_at_any_size arc.rt 'if farthest > real(1e300) { (two, one) }' 'if false { (two, one) }'
+mutant arc-flat extreme_arcs_stay_finite arc.rt 'if h < real(1e-15) && !self.is_large {' 'if false {'
+mutant arc-short-way arcs_keep_their_shape_at_any_size arc.rt 'if h < real(1e-15) && !self.is_large {' 'if h < real(1e-15) {'
 mutant arc-center arcs_become_curves arc.rt 'if self.is_large == self.is_sweep {' 'if self.is_large != self.is_sweep {'
 mutant arc-large arcs_become_curves arc.rt 'if self.is_large { two * real(PI) - short } else { short }' 'short'
 mutant arc-sweep arcs_become_curves arc.rt 'if self.is_sweep { turn } else { -turn }' 'turn'

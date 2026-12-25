@@ -184,7 +184,7 @@ meets one. An enum's own numbers, as in `Transform::SkewX(x)`, are checked by `m
 - That curves lie on their ellipse, and that an arc's curves, mapped, are those of the mapped arc.
 - That time grows as said above.
 
-`tools/mutants.sh` breaks squiggle in many places, one at a time, and a test fails for each.
+`tools/mutants.sh` breaks squiggle in 100 places, one at a time, and a test fails for each.
 
 Rattle is experimental research software: a proof is checked by that toolchain, under the assumptions that the toolchain's proof report
 states. A program built with proofs off has only the tests.

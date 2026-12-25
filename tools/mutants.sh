@@ -69,7 +69,7 @@ mutant quarter-three matrices_are_made real.rt '_ => (-c, s)' '_ => (-c, -s)'
 mutant turn-back matrices_are_made real.rt 'if rest < real(0.0) { -sine }' 'if false { -sine }'
 mutant space-ff numbers_are_read scan.rt ' || c == 0x0C' ''
 mutant point-alone numbers_are_read scan.rt 'if end == point {' 'if false {'
-mutant number-empty numbers_are_read scan.rt '} else if whole == first {' '} else if false {'
+mutant number-sign numbers_are_read scan.rt '    let first = sign(b, at);' '    let first = at;'
 mutant exponent-capital numbers_are_read scan.rt ' || has(b, end, b'"'"'E'"'"')' ''
 mutant exponent-unit units_are_read scan.rt 'if stop > power {' 'if stop >= power {'
 mutant sign-plus numbers_are_read scan.rt 'has(b, at, b'"'"'+'"'"') || has(b, at, b'"'"'-'"'"')' 'has(b, at, b'"'"'-'"'"')'
@@ -77,7 +77,7 @@ mutant number-comma numbers_are_read scan.rt 'if has(b, at, b'"'"','"'"') { SvgE
 mutant finish-extra numbers_are_read scan.rt 'if end < b.len() { Err' 'if false { Err'
 mutant list-comma-first lists_are_read scan.rt 'if is_first || next' 'if next'
 mutant list-comma-last lists_are_read scan.rt 'is_first || next >= b.len()' 'is_first'
-mutant list-comma-twice lists_are_read scan.rt '    if has(b, next, b'"'"','"'"') {
+mutant list-comma-twice transforms_are_read scan.rt '    if has(b, next, b'"'"','"'"') {
         return Err(SvgError::new(SvgErrorKind::StrayComma, next));' '    if false {
         return Err(SvgError::new(SvgErrorKind::StrayComma, next));'
 mutant points-odd points_are_read list.rt 'SvgErrorKind::OddNumber, start' 'SvgErrorKind::MissingNumber, start'
@@ -152,7 +152,7 @@ mutant smooth-quad-control steps_are_absolute path.rt '(Step::Quad(control, to),
             Shape::Arc'
 mutant line-ends-curve steps_are_absolute path.rt '(Step::Line(to), to, start, to, Last::Other)
             }
-            Shape::Horizontal' '(Step::Line(to), to, start, to, self.last)
+            Shape::Horizontal' '(Step::Line(to), to, start, self.control, self.last)
             }
             Shape::Horizontal'
 mutant arc-nothing arcs_are_corrected_as_the_standard_says arc.rt 'if from == self.to {' 'if false {'

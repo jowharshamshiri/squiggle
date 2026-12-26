@@ -56,7 +56,7 @@ if let Some(ellipse) = arc.ellipse(from) {
 }
 line_to(arc.to());                                               // also where there is no ellipse: then the arc is a line, or nothing
 
-// "at byte 7: a number is missing"
+// "at byte 5: a number is missing", for `15.` is none: a digit has to follow the point
 if let Some(Err(error)) = Steps::new("M1 1L15. 20").last() { println!("at byte {}: {error}", error.at()); }
 ```
 
@@ -109,7 +109,7 @@ pub enum Align { Min, Mid, Max }
 pub struct Length;            // Copy. parse(&str), number(), unit() -> Unit, px() -> Option<f64>
 pub struct Angle;             // Copy. parse(&str), number(), unit() -> AngleUnit, degrees()
 
-pub struct SvgError;          // Copy. kind() -> SvgErrorKind, at() -> usize; Display, std::error::Error
+pub struct SvgError;          // Copy, Debug, PartialEq, Eq. kind() -> SvgErrorKind, at() -> usize; Display, std::error::Error
 pub struct WriteError;        // Copy. Display, std::error::Error
 ```
 

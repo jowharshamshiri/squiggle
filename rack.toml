@@ -1,8 +1,8 @@
 schema = 1
 name = "squiggle"
 kind = "lib"
-version = "0.4.270"
-toolchain = "0.3.58"
+version = "0.5.273"
+toolchain = "0.27.376"
 description = "The small languages inside SVG attributes: path data, transform lists, viewBox, preserveAspectRatio, points, lengths, angles; and path data written back"
 homepage = "https://github.com/jowharshamshiri/squiggle"
 license = "Apache-2.0"

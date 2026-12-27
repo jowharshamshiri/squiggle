@@ -4,7 +4,7 @@
 //! The small languages inside of SVG's attributes, read into values: path data, points, transform lists, `viewBox`, `preserveAspectRatio`,
 //! numbers, lengths and angles; and path data written back.
 
-#![targets("x86_64-linux")]
+#![targets("x86_64-linux", "aarch64-macos")]
 #![total]
 
 mod arc;

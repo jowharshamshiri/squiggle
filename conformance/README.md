@@ -1,6 +1,6 @@
 # Conformance
 
-`run.sh` reads every `d`, `points`, `transform`, `viewBox` and `preserveAspectRatio` in the published cases of this folder and compares each with its line in `expected.txt`, writes all path data and reads it again, and times squiggle on 14 kinds of texts that make work grow. It needs an installed Rattle toolchain 0.3.58.
+`run.sh` reads every `d`, `points`, `transform`, `viewBox` and `preserveAspectRatio` in the published cases of this folder and compares each with its line in `expected.txt`, writes all path data and reads it again, and times squiggle on 14 kinds of texts that make work grow. It needs an installed Rattle toolchain 0.27.376.
 
 | Folder | From | Licence |
 |---|---|---|

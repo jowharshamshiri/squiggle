@@ -184,7 +184,7 @@ meets one. An arc whose radii differ by a factor beyond 10³⁰⁸ loses the sma
 
 ## What is proved
 
-`rack build` checks these claims, with Rattle toolchain 0.3.58.
+`rack build` checks these claims, with Rattle toolchain 0.27.376.
 
 - **Total:** every function, the `Display` of errors among them, ends, does not panic and stays in bounds, whatever it is given, and does nothing beside its result but allocate. Allocation can still fail when memory runs out.
 - **Readers end:** each item leaves less of the text.

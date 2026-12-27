@@ -3,9 +3,9 @@
 
 module(name = "can.squiggle")
 
-bazel_dep(name = "rattle", version = "0.3.58")
+bazel_dep(name = "rattle", version = "0.27.376")
 local_path_override(
     module_name = "rattle",
     path = ".rack/toolchain/rattle",
 )
-# rack-generated sha256:d40dfb648b80c48715d7c5eadac48a44382e3bb5c8bbd337c68e4ab10bf661fc
+# rack-generated sha256:aed44d2f2a81937591a278b856e42807252c037a355385df431c1ac46f0552ff
